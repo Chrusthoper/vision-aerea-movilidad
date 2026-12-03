@@ -27,7 +27,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 
 # Add src to path for inference module
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-from inference.yolo_inference import YOLOInference, create_inference_engine
+from inference.yolo_inference import YOLOInference, create_inference_engine, VISDRONE_CLASSES
 
 
 # ─── Global state ─────────────────────────────────────────────────────
@@ -42,7 +42,17 @@ async def lifespan(app: FastAPI):
     global inference_engine, cap
     # Startup
     print(f"Loading YOLO model...")
-    inference_engine = create_inference_engine()
+    # Default to trained VisDrone model if available, else COCO base
+    import os
+    default_model = "/home/chs/yolo26n.pt"
+    trained_model = "runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt"
+    model_path = trained_model if os.path.exists(trained_model) else default_model
+    print(f"Using model: {model_path}")
+    inference_engine = create_inference_engine(
+        model_path=model_path,
+        class_names=VISDRONE_CLASSES,
+        device="cpu" if not os.path.exists(trained_model) else "0",
+    )
     print(f"Opening video source: {video_source}")
     cap = open_video_source(video_source)
     if cap is None:
@@ -75,8 +85,8 @@ def open_video_source(source: str) -> Optional[cv2.VideoCapture]:
 
 # ─── FastAPI App ──────────────────────────────────────────────────────
 app = FastAPI(
-    title="YOLOv8 MJPEG Stream",
-    description="Real-time object detection with MJPEG streaming",
+    title="YOLOv8 MJPEG Stream - VisDrone",
+    description="Real-time aerial object detection with MJPEG streaming",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -178,7 +188,7 @@ async def index():
 <!DOCTYPE html>
 <html>
 <head>
-    <title>YOLOv8 MJPEG Stream</title>
+    <title>YOLOv8 VisDrone MJPEG Stream</title>
     <style>
         body { font-family: sans-serif; background: #1a1a1a; color: #eee; margin: 20px; }
         h1 { color: #4ade80; }
@@ -188,10 +198,12 @@ async def index():
         #conf-value { font-weight: bold; color: #4ade80; }
         img { max-width: 100%; border: 2px solid #4ade80; border-radius: 8px; background: #000; }
         .status { padding: 10px; background: #333; border-radius: 4px; margin-top: 10px; }
+        .classes { margin-top: 20px; font-size: 0.9em; color: #aaa; }
     </style>
 </head>
 <body>
-    <h1>YOLOv8 Real-time Detection</h1>
+    <h1>YOLOv8 VisDrone Real-time Detection</h1>
+    <p>Aerial mobility: pedestrian, bicycle, car, van, truck, bus, motor, tricycle, awning-tricycle, people</p>
     <div class="controls">
         <label>
             Confidence Threshold:
@@ -248,7 +260,7 @@ async def health():
 # ─── CLI Entry Point ──────────────────────────────────────────────────
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="YOLOv8 MJPEG Streaming Server",
+        description="YOLOv8 VisDrone MJPEG Streaming Server",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
@@ -269,7 +281,7 @@ def parse_args():
     )
     parser.add_argument(
         "--model",
-        default="/home/chs/yolo26n.pt",
+        default="runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt",
         help="Path to YOLO model weights",
     )
     parser.add_argument(
@@ -284,17 +296,6 @@ def parse_args():
 if __name__ == "__main__":
     args = parse_args()
     video_source = args.source
-
-    # Override model path if provided
-    if args.model != "/home/chs/yolo26n.pt":
-        import inference.yolo_inference as inf_module
-        original_create = inf_module.create_inference_engine
-
-        def custom_create(*a, **kw):
-            kw["model_path"] = args.model
-            return original_create(*a, **kw)
-
-        inf_module.create_inference_engine = custom_create
 
     print(f"Starting server on http://{args.host}:{args.port}")
     print(f"Video source: {video_source}")

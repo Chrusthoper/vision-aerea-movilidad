@@ -4,24 +4,17 @@
 
 ---
 
-## 2026-12-02
+## 2026-12-03
 
 | Hora | Hito/Acción | Detalle | Responsable | Evidencia |
 |------|-------------|---------|-------------|-----------|
-| 21:20–21:30 | FASE 0 — Auditoría 360° | 14 documentos generados en `AUDITORIA_VISION_FASE0_20261202/` | Hermes (auditor) | 14 archivos, inventory.json |
-| 21:54 | FASE 1 — Inicio ejecución | Recuperados 3 docs principales; verificación hosts, GitHub, datasets | Hermes (coordinador) | Terminal output |
-| 22:00 | H1 — Repo creado | `vision-aerea-movilidad/` con estructura completa, LICENSE, .gitignore, requirements.txt, AGENTS.md, README.md, docs/continuity/ | Hermes (coordinador) | `ls -la ~/proyectos/vision-aerea-movilidad/` |
-| 22:05 | Continuidad inicializada | ESTADO_ACTUAL.md, BITACORA.md, DECISIONES.md, PEDIDOS.md creados | Hermes (coordinador) | Este archivo |
-| 22:15 | H1 — Split por secuencia | `src/split.py` implementado y ejecutado → `eval/split.json` con 0 fuga (train=6040/119seqs, val=1295/101seqs, test=1294/101seqs) | Hermes (coordinador) | `python src/split.py --verify-only` |
-| 22:20 | H1 — Git init + GitHub | Repo público creado en github.com/Chrusthoper/vision-aerea-movilidad, tag `v0.1.0` | Hermes (coordinador) | `gh repo view` |
-| 22:30 | H1 — Documentación base | `MODEL_CARD.md` completo (usos previstos/no previstos, sesgos, limitaciones, evaluación), `docs/informe_etico.md` (privacidad, sesgo, FP/FN, mitigaciones), `docs/interpretabilidad.md` (Grad-CAM++ en YOLO, activation maps P3/P4/P5, implementación) | vision-docs | 3 archivos creados |
-| 22:35 | H1 — README verificado | Secciones 1 (problema), 2 (integrante pendiente DEC-02), 3 (dataset + datasheet referenciado) completadas | vision-docs | `README.md` |
-| 22:40 | H2 — Delegación paralela 4 agentes | Lanzados: vision-datos (datasheet+EDA), vision-modelo (venv+stack+smoke), vision-app (FastAPI+MJPEG), vision-docs (model_card+ética+interpretabilidad) | Hermes (coordinador) | `deleg_85ce76fd` 4 subagentes |
-| 22:45 | H2 — Datos completado | `docs/datasheet.md` (SHA256, 20+ samples, anomalía test-dev), `notebooks/01_eda.ipynb` ejecutado, `eval/data/class_distribution.json` (10 clases, desbalance) | vision-datos | 3 archivos, 25 samples revisados |
-| 22:55 | H3 — Modelo completado (smoke) | Venv `~/venvs/vision-train/` en lab-ubuntu, stack instalado (torch 2.14.1+cu130, torchvision, ultralytics 8.4.165, opencv, onnxruntime-gpu, albumentations, kornia), CUDA verificado RTX 4060, VRAM 7.5 GB libre | vision-modelo | `nvidia-smi`, `pip list` |
-| 22:58 | H3 — Smoke test 1 epoch | `src/train.py` + `configs/yolo.yaml` sincronizados, split regenerado en remoto (321 seqs, 0 fuga), checkpoint `runs/smoke_best.pt` (6.2 MB), métricas: mAP50=0.103, mAP50-95=0.052, P=0.279, R=0.149, VRAM peak 4.4 GB | vision-modelo | `runs/smoke_results.csv`, `runs/smoke_best.pt` |
-| 23:00 | H4 — App completada | FastAPI + MJPEG funcional: `app/main.py`, `src/inference/yolo_inference.py`, endpoint `/stream`, `/health`, umbral ajustable, FPS, tests pasando (pytest) | vision-app | `tests/app/test_inference.py` |
-| 23:05 | D1 — Documentación completada | `MODEL_CARD.md` completa, `docs/informe_etico.md` (PDF pendiente), `docs/interpretabilidad.md` (Grad-CAM++), BITACORA/ESTADO_ACTUAL actualizados | vision-docs | 3 archivos + continuity |
+| 01:05 | H3 — Entrenamiento completo iniciado | YOLOv8n fine-tuning VisDrone: 100 épocas, batch=8, imgsz=640, seed=42, patience=20, AMP, resume desde epoch 9 previo (batch=16 OOM) | vision-modelo | `runs/train2.log`, `nvidia-smi` 2.4 GB VRAM |
+| 01:10 | H3 — Entrenamiento en progreso | Epoch 1/100, ~23% completado, ~60s/epoch, GPU util 79%, 8 workers dataloader | vision-modelo | `tail runs/train2.log` |
+|| 01:16 | H3 — Epoch 8/100 completada | mAP50=0.196, mAP50-95=0.101, P=0.296, R=0.241 (mejora vs epoch 5: 0.176). ~40s/epoch, VRAM 3.3 GB. | vision-modelo | `runs/train2.log`, validación cada época ||
+|| 01:35 | H3 — Epoch 13/100 en curso | mAP50=0.244, mAP50-95=0.130, P=0.352, R=0.276 (epoch 12). ~40s/epoch, VRAM 3.27 GB. ETA ~02:17 AM. | vision-modelo | `runs/train2.log` ||
+|| 01:38 | H4/H5 — App e inferencia actualizadas | `app/main.py` y `src/inference/yolo_inference.py` sincronizados: usan `best.pt` y `VISDRONE_CLASSES` (10 clases). Scripts `evaluate.py`, `export_onnx.py`, `ood_test.py`, `gradcam.py` creados y en remoto. | vision-app | `app/main.py`, `src/inference/yolo_inference.py`, `src/evaluate.py`, `src/export_onnx.py`, `src/ood_test.py`, `src/gradcam.py` ||
+|| 01:45 | H5 — OOD test ejecutado | 50 imágenes test-dev (61 seqs únicas, distintas a train/val), modelo epoch 20 (best.pt). 1329 detecciones, conf media 0.503, 50/50 con detecciones. Clases: car(718), pedestrian(360), bus/truck(59), van(48), motor(38), people(37), bicycle(4), awning-tricycle/tricycle(3). | vision-modelo | `eval/ood_results/ood_results.json`, `eval/ood_results/visualizations/` ||
+|| 01:50 | H3 — Entrenamiento epoch 20/100 | mAP50=0.244 (epoch 19), pérdida box/cls/dfl descendiendo. ETA ~02:17 AM. | vision-modelo | `runs/train2.log` ||
 
 ---
 

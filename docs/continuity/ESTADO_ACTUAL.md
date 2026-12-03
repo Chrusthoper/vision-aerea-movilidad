@@ -1,9 +1,9 @@
 # ESTADO_ACTUAL.md — Estado del proyecto al cierre de fase
 
-**Última actualización:** 2026-12-02 22:20 CST
-**Fase actual:** FASE 1 — Hito 2 y 3 completados (Dataset + Smoke test entrenamiento)
-**Próximo hito:** Hito 3 — Entrenamiento completo (fine-tuning VisDrone)
-**Tiempo restante:** ~25.5 horas
+**Última actualización:** 2026-12-03 01:15 CST
+**Fase actual:** FASE 1 — Hito 3 en curso (entrenamiento completo), Hito 4 y 5 planificados
+**Próximo hito:** Hito 3 — Completar entrenamiento (50-100 épocas), export ONNX, benchmark
+**Tiempo restante:** ~22.7 horas (deadline 2026-12-03 23:59 CST)
 
 ---
 
@@ -40,8 +40,19 @@
 ## Hitos en curso
 
 - **Hito 3 — Entrenamiento completo:** Fine-tuning YOLOv8n en VisDrone (50-100 épocas), export ONNX, benchmark latencia
+  - **EN PROGRESO:** epoch 20/100, batch=8, imgsz=640, seed=42, patience=20
+  - VRAM: ~3.3 GB / 8 GB, GPU util: ~95%, ~40s/epoch
+  - Checkpoint previo: `runs/detect/runs/train/visdrone_yolov8n_full/weights/last.pt` (epoch 9 previo, batch=16 OOM)
+  - Log: `runs/train2.log`
+  - Métricas epoch 19: mAP50=0.244, mAP50-95=0.130, P=0.352, R=0.276 (mejora constante)
+  - ETA finalización: ~02:17 AM (67 min totales)
+  - best.pt actualizado en epoch 20
 - **Hito 4 — Aplicación real-time:** Validar FPS ≥10 / latencia ≤100ms en GPU, grabar vídeo respaldo
+  - App actualizada para usar modelo entrenado (`best.pt`) y clases VisDrone
+  - Scripts de inferencia, evaluación, export ONNX, OOD, Grad-CAM creados y sincronizados
 - **Hito 5 — Validación:** mAP@0.5, mAP@0.5:0.95, matriz confusión, errores por tipo, prueba OOD
+  - **OOD test ejecutado** (modelo epoch 20): 50 imágenes test-dev (61 seqs únicas), 1329 detecciones, conf media 0.503, 50/50 con detecciones
+  - Clases detectadas: car(718), pedestrian(360), bus/truck(59), van(48), motor(38), people(37), bicycle(4), awning-tricycle/tricycle(3)
 
 ---
 
@@ -73,6 +84,7 @@
 | Dataset remoto | `lab-ubuntu:~/datasets/visdrone/` | Verificado 3.7 GB |
 | Pesos base | `~/yolo26n.pt` | 5.5 MB, YOLOv8n-COCO |
 | Checkpoint smoke | `runs/smoke_best.pt` | 6.2 MB, 1 epoch VisDrone |
+| Checkpoint entrenamiento | `runs/detect/runs/train/visdrone_yolov8n_full/weights/last.pt` | Resume desde epoch ~9 |
 | Auditoría Fase 0 | `~/proyectos/AUDITORIA_VISION_FASE0_20261202/` | 14 archivos completos |
 
 ---
@@ -87,7 +99,7 @@
 | Recall | 0.149 (smoke 1 epoch) | `runs/smoke_results.csv` |
 | FPS CPU local | 2.7 (640px) / 5.1 (320px) | benchmark previo |
 | Latencia GPU (smoke) | ~45s/epoch | `runs/smoke_results.csv` |
-| VRAM usada (smoke) | 4.4 GB / 8 GB | nvidia-smi |
+| VRAM usada (entrenamiento) | 2.4 GB / 8 GB | nvidia-smi (batch=8) |
 | Fuga train∩val | 24 (oficial) → 0 (nuestro) | `eval/split.json` |
 
 ---
@@ -107,8 +119,8 @@ ssh lab-ubuntu 'nvidia-smi --query-gpu=memory.free --format=csv,noheader'
 # Verificar venv local
 ~/yolo_venv/bin/python -c "import ultralytics; print(ultralytics.__version__)"
 
-# Entrenar 1 epoch (smoke test) en remoto
-ssh lab-ubuntu 'cd ~/vision-aerea-movilidad && ~/venvs/vision-train/bin/python src/train.py --config configs/yolo.yaml --split eval/split.json --data-root ~/datasets/visdrone --epochs 1 --imgsz 640 --batch 16 --device 0 --seed 42'
+# Entrenar completo en remoto (batch=8 para caber en 8GB VRAM)
+ssh lab-ubuntu 'cd ~/vision-aerea-movilidad && ~/venvs/vision-train/bin/python src/train.py --config configs/yolo.yaml --split eval/split.json --data-root ~/datasets/visdrone --dataset-dir data/visdrone_yolo --epochs 100 --batch 8 --imgsz 640 --device 0 --seed 42 --patience 20 --project runs/train --name visdrone_yolov8n_full --resume'
 
 # Ejecutar app local (CPU con yolo26n.pt COCO)
 cd ~/proyectos/vision-aerea-movilidad && ~/yolo_venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000

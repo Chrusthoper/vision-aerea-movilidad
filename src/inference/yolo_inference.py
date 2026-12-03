@@ -9,6 +9,21 @@ import numpy as np
 from ultralytics import YOLO
 
 
+# VisDrone class names (10 classes, matching training)
+VISDRONE_CLASSES = [
+    "pedestrian",
+    "people",
+    "bicycle",
+    "car",
+    "van",
+    "truck",
+    "tricycle",
+    "awning-tricycle",
+    "bus",
+    "motor",
+]
+
+
 @dataclass
 class Detection:
     """Single detection result."""
@@ -35,10 +50,12 @@ class YOLOInference:
         model_path: str = "/home/chs/yolo26n.pt",
         conf_threshold: float = 0.25,
         device: str = "cpu",
+        class_names: Optional[list[str]] = None,
     ):
         self.model_path = model_path
         self.conf_threshold = conf_threshold
         self.device = device
+        self.class_names = class_names or VISDRONE_CLASSES
         self.model: Optional[YOLO] = None
         self._load_model()
 
@@ -84,7 +101,11 @@ class YOLOInference:
 
                 for box, conf, cls in zip(boxes, confs, clss):
                     x1, y1, x2, y2 = box
-                    class_name = self.model.names.get(cls, str(cls))
+                    # Use custom class names if available, fallback to model names
+                    if cls < len(self.class_names):
+                        class_name = self.class_names[cls]
+                    else:
+                        class_name = self.model.names.get(cls, str(cls))
                     detections.append(Detection(
                         class_id=cls,
                         class_name=class_name,
@@ -132,6 +153,8 @@ class YOLOInference:
 def create_inference_engine(
     model_path: str = "/home/chs/yolo26n.pt",
     conf_threshold: float = 0.25,
+    device: str = "cpu",
+    class_names: Optional[list[str]] = None,
 ) -> YOLOInference:
     """Factory function to create inference engine."""
-    return YOLOInference(model_path=model_path, conf_threshold=conf_threshold)
+    return YOLOInference(model_path=model_path, conf_threshold=conf_threshold, device=device, class_names=class_names)
