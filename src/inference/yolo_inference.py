@@ -67,7 +67,12 @@ class YOLOInference:
         """Load YOLO model."""
         try:
             model = YOLO(self.model_path)
-            model.to(self.device)
+            # Normalize device string
+            if self.device.isdigit():
+                device_str = f"cuda:{self.device}"
+            else:
+                device_str = self.device
+            model.to(device_str)
             # Warm-up inference
             dummy = np.zeros((640, 640, 3), dtype=np.uint8)
             _ = model(dummy, conf=self.conf_threshold, verbose=False)

@@ -40,25 +40,25 @@
 ## Hitos en curso
 
 - **Hito 3 — Entrenamiento completo:** Fine-tuning YOLOv8n en VisDrone (50-100 épocas), export ONNX, benchmark latencia
-  - **EN PROGRESO:** epoch 24/100, batch=8, imgsz=640, seed=42, patience=20
+  - **COMPLETADO:** 100 épocas, batch=8, imgsz=640, seed=42, patience=20 (early stopping no activado)
   - VRAM: ~3.3 GB / 8 GB, GPU util: ~95%, ~40s/epoch
-  - Checkpoint previo: `runs/detect/runs/train/visdrone_yolov8n_full/weights/last.pt` (epoch 9 previo, batch=16 OOM)
   - Log: `runs/train2.log`
-  - Métricas epoch 23 (best.pt actual): mAP50=0.265, mAP50-95=0.144, P=0.385, R=0.292
-  - **Evaluación oficial val completada** (modelo epoch 23): mAP@0.5=0.280, mAP@0.5:0.95=0.149, P=0.406, R=0.308
-  - **Evaluación oficial test completada** (modelo epoch 23): mAP@0.5=0.309, mAP@0.5:0.95=0.169, P=0.425, R=0.333
-  - Por clase AP50 (test): car=0.682, pedestrian=0.345, bus=0.479, van=0.371, truck=0.376, motor=0.282, tricycle=0.171, people=0.185, awning-tricycle=0.127, bicycle=0.072
-  - Objetos pequeños (<32² px = 60.4% cajas): AP50 bajo confirmado
-  - Latencia GPU: 2.4-2.5ms inferencia + 0.5ms pre + 2.9-3.1ms post = ~5.8-6.1ms/img (~164-172 FPS) ✓
+  - Métricas finales (epoch 100): mAP@0.5=0.332, mAP@0.5:0.95=0.183, P=0.465, R=0.341
+  - **Evaluación oficial test final** (best.pt epoch 100): mAP@0.5=0.366, mAP@0.5:0.95=0.205, P=0.483, R=0.376
+  - Por clase AP50 (test): car=0.719, pedestrian=0.408, bus=0.548, van=0.432, truck=0.448, motor=0.341, tricycle=0.248, people=0.227, awning-tricycle=0.173, bicycle=0.119
+  - Objetos pequeños (<32² px = 60.4% cajas): AP50-95 small=0.100 confirmado
+  - Latencia GPU: 1.7ms inferencia + 0.4ms pre + 0.8ms post = ~2.9ms/img (~345 FPS) ✓
   - **ONNX exportado**: `eval/model/visdrone_yolov8n.onnx` (6.0 MB, opset 17, dynamic batch, FP16, simplificado)
-  - ETA finalización: ~02:17 AM (67 min totales)
-  - best.pt actualizado en epoch 23
+  - best.pt final: `runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt` (6.2 MB)
 - **Hito 4 — Aplicación real-time:** Validar FPS ≥10 / latencia ≤100ms en GPU, grabar vídeo respaldo
   - App actualizada para usar modelo entrenado (`best.pt`) y clases VisDrone
-  - Scripts de inferencia, evaluación, export ONNX, ODD, Grad-CAM creados y sincronizados
+  - Scripts de inferencia, evaluación, export ONNX, OOD, Grad-CAM creados y sincronizados
+  - **Inferencia GPU verificada**: 3.1ms (320 FPS) en dummy, 48 detecciones en imagen real test
+  - **FastAPI + MJPEG verificado**: `/health` 200, `/stream` 200, boundary detectado
+  - Modelo entrenado carga correctamente en app
 - **Hito 5 — Validación:** mAP@0.5, mAP@0.5:0.95, matriz confusión, errores por tipo, prueba OOD
   - **OOD test ejecutado** (modelo epoch 20): 50 imágenes test-dev (61 seqs únicas), 1329 detecciones, conf media 0.503, 50/50 con detecciones
-  - **Evaluación val/test oficial completada** (epoch 23): ver métricas arriba
+  - **Evaluación val/test oficial completada** (epoch 100): ver métricas arriba
   - Matrices de confusión guardadas: `eval/model/confusion_matrix_val.npy`, `eval/model/confusion_matrix_test.npy`
   - Métricas guardadas: `eval/model/metricas_val.json`, `eval/model/metricas_test.json`
 

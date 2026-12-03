@@ -18,6 +18,9 @@
 || 02:00 | H5 — Evaluación val oficial completada | Modelo epoch 23 (best.pt): mAP@0.5=0.280, mAP@0.5:0.95=0.149, P=0.406, R=0.308. Por clase: car=0.669, pedestrian=0.316, bus=0.382, van=0.317, truck=0.340, motor=0.247, tricycle=0.176, people=0.164, awning-tricycle=0.127, bicycle=0.059. Latencia GPU: 2.4ms infer (~172 FPS). Objetos pequeños AP50 bajo confirmado. | vision-modelo | `eval/model/metricas_val.json`, `eval/model/confusion_matrix_val.npy` ||
 || 02:10 | H5 — Evaluación test oficial completada | Modelo epoch 23: mAP@0.5=0.309, mAP@0.5:0.95=0.169, P=0.425, R=0.333. Test AP50: car=0.682, pedestrian=0.345, bus=0.479, van=0.371, truck=0.376, motor=0.282, tricycle=0.171, people=0.185, awning-tricycle=0.127, bicycle=0.072. Latencia 2.5ms infer. | vision-modelo | `eval/model/metricas_test.json`, `eval/model/confusion_matrix_test.npy` ||
 || 02:15 | H3 — ONNX exportado | best.pt → `eval/model/visdrone_yolov8n.onnx` (6.0 MB, opset 17, dynamic batch, FP16, simplificado). Modelo válido verificado. | vision-modelo | `eval/model/visdrone_yolov8n.onnx` ||
+|| 02:35 | H3 — Entrenamiento completado (100 épocas) | mAP@0.5=0.332, mAP@0.5:0.95=0.183, P=0.465, R=0.341. Best.pt final epoch 100. | vision-modelo | `runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt`, `runs/train2.log` ||
+|| 02:40 | H5 — Evaluación test final (epoch 100) | mAP@0.5=0.366, mAP@0.5:0.95=0.205, P=0.483, R=0.376. Por clase: car=0.719, pedestrian=0.408, bus=0.548, van=0.432, truck=0.448, motor=0.341, tricycle=0.248, people=0.227, awning-tricycle=0.173, bicycle=0.119. Small AP50-95=0.100. Latencia 2.9ms (~345 FPS). | vision-modelo | `eval/model/metricas_test.json`, `eval/model/confusion_matrix_test.npy` ||
+|| 02:45 | H4 — Inferencia GPU + FastAPI validados | YOLOInference: 3.1ms (320 FPS). Imagen real: 48 detecciones. FastAPI: /health 200, /stream 200 MJPEG boundary ✓. Modelo best.pt carga OK. | vision-app | `test_app_gpu.py`, `test_fastapi_video.py` ||
 
 ---
 
