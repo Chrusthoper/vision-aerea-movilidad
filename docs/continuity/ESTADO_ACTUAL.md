@@ -13,13 +13,20 @@
 - [x] H1-02: LICENSE, .gitignore, requirements.txt, AGENTS.md
 - [x] H1-03: README.md stub con secciones orden §4 del PDF
 - [x] H1-04: docs/continuity/ inicializado (4 archivos)
-- [ ] H1-05: Repo público en GitHub + tag preliminar
+- [x] H1-05: Repo público en GitHub + tag preliminar `v0.1.0`
+- [x] H1-06: `src/split.py` + `eval/split.json` — split por secuencia, **0 fuga verificada**
+  - Train: 6040 imágenes (119 secuencias)
+  - Val: 1295 imágenes (101 secuencias)
+  - Test: 1294 imágenes (101 secuencias)
+  - Semilla fija: 42
+  - Fuga oficial documentada: 24 secuencias
 
 ---
 
 ## Hitos en curso
 
-- **Hito 2 — Dataset:** `src/split.py` por secuencia + `eval/split.json` + verificación `train∩val=∅` + `docs/datasheet.md`
+- **Hito 2 — Dataset:** `docs/datasheet.md` con SHA256, 20+ muestras revisadas, anomalía test-dev
+- **Hito 3 — Entrenamiento:** Preparar venv remoto + instalar stack + smoke test
 
 ---
 
