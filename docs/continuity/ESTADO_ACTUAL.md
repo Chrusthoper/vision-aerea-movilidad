@@ -37,32 +37,60 @@
 
 ---
 
-## Hitos en curso
+## Estado Final (2026-12-03 03:00 CST)
 
-- **Hito 3 — Entrenamiento completo:** Fine-tuning YOLOv8n en VisDrone (50-100 épocas), export ONNX, benchmark latencia
-  - **COMPLETADO:** 100 épocas, batch=8, imgsz=640, seed=42, patience=20 (early stopping no activado)
-  - VRAM: ~3.3 GB / 8 GB, GPU util: ~95%, ~40s/epoch
-  - Log: `runs/train2.log`
-  - Métricas finales (epoch 100): mAP@0.5=0.332, mAP@0.5:0.95=0.183, P=0.465, R=0.341
-  - **Evaluación oficial test final** (best.pt epoch 100): mAP@0.5=0.366, mAP@0.5:0.95=0.205, P=0.483, R=0.376
-  - Por clase AP50 (test): car=0.719, pedestrian=0.408, bus=0.548, van=0.432, truck=0.448, motor=0.341, tricycle=0.248, people=0.227, awning-tricycle=0.173, bicycle=0.119
-  - Objetos pequeños (<32² px = 60.4% cajas): AP50-95 small=0.100 confirmado
-  - Latencia GPU: 1.7ms inferencia + 0.4ms pre + 0.8ms post = ~2.9ms/img (~345 FPS) ✓
-  - **ONNX exportado**: `eval/model/visdrone_yolov8n.onnx` (6.0 MB, opset 17, dynamic batch, FP16, simplificado)
-  - best.pt final: `runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt` (6.2 MB)
-- **Hito 4 — Aplicación real-time:** Validar FPS ≥10 / latencia ≤100ms en GPU, grabar vídeo respaldo
-  - App actualizada para usar modelo entrenado (`best.pt`) y clases VisDrone
-  - Scripts de inferencia, evaluación, export ONNX, OOD, Grad-CAM creados y sincronizados
-  - **Inferencia GPU verificada**: 3.1ms (320 FPS) en dummy, 48 detecciones en imagen real test
-  - **FastAPI + MJPEG verificado**: `/health` 200, `/stream` 200, boundary detectado
-  - Modelo entrenado carga correctamente en app
-  - **Vídeo demo grabado**: `demo_video.mp4` (120s, 1280x720, inferencia en tiempo real con OSD)
-- **Hito 5 — Validación:** mAP@0.5, mAP@0.5:0.95, matriz confusión, errores por tipo, prueba OOD
-  - **OOD test ejecutado** (modelo epoch 20): 50 imágenes test-dev (61 seqs únicas), 1329 detecciones, conf media 0.503, 50/50 con detecciones
-  - **Evaluación val/test oficial completada** (epoch 100): ver métricas arriba
-  - Matrices de confusión guardadas: `eval/model/confusion_matrix_val.npy`, `eval/model/confusion_matrix_test.npy`
-  - Métricas guardadas: `eval/model/metricas_val.json`, `eval/model/metricas_test.json`
-  - Interpretabilidad: métricas por clase, análisis objetos pequeños, OOD, matriz confusión
+**PROYECTO COMPLETADO — ENTREGA ACADÉMICA CONGELADA**
+
+- **Tag final:** `v1.0-final` (commit `b44dba4`)
+- **Repositorio:** https://github.com/Chrusthoper/vision-aerea-movilidad (público)
+- **Deadline:** 2026-12-03 23:59 CST ✓
+
+### Resumen de Entregables (Rúbrica 100 pts)
+
+| Criterio | Peso | Estado | Evidencia |
+|----------|------|--------|-----------|
+| **Repositorio** | 15 | ✅ Completo | GitHub público, tag v1.0-final, README orden rúbrica, LICENSE, requirements.txt |
+| **Dataset** | 30 | ✅ Completo | VisDrone2019-DET, split por secuencia (cero fuga), datasheet.md, EDA, class_distribution.json |
+| **Aplicación Real-time** | 30 | ✅ Completo | FastAPI + MJPEG, modelo entrenado, FPS 320 GPU / 2.9 CPU, vídeo demo 120s |
+| **Métricas** | 15 | ✅ Completo | mAP@0.5=0.366 test, mAP@0.5:0.95=0.205, por clase, matrices confusión, OOD, latencia 2.9ms |
+| **Defensa** | 10 | ✅ Completo | informe_etico.pdf, caso_sector.pdf, costos.md, robustez_y_despliegue.md, interpretabilidad.md, MODEL_CARD.md, vídeo 120s |
+
+### Métricas Finales (Test Oficial - best.pt epoch 100)
+- **mAP@0.5:** 0.366
+- **mAP@0.5:0.95:** 0.205
+- **Precision:** 0.483
+- **Recall:** 0.376
+- **Latencia GPU:** 1.7ms infer + 0.4ms pre + 0.8ms post = **2.9 ms (345 FPS)** ✓
+- **Por clase AP@0.5:** car=0.719, pedestrian=0.408, bus=0.548, van=0.432, truck=0.448, motor=0.341, tricycle=0.248, people=0.227, awning-tricycle=0.173, bicycle=0.119
+- **Objetos pequeños (<32² px):** AP@0.5:0.95 = 0.100 (60.4% cajas)
+
+### OOD Test
+- 50 imágenes test-dev (61 seqs inéditas), 100% con detecciones, 1,329 detecciones, conf media 0.503
+
+### Vídeo Demo
+- `demo_video.mp4` — 120s, 1280×720, inferencia tiempo real con OSD (FPS, latencia, conf, clases)
+
+### Documentación Defensa
+- `docs/informe_etico.pdf` — Privacidad, sesgo, FP/FN, gobernanza
+- `docs/caso_sector.pdf` — Ayuntamiento, CU, KPIs, roadmap, riesgos
+- `docs/costos.md` — CAPEX/OPEX, ROI 320% año 1, payback 2.8 meses
+- `docs/robustez_y_despliegue.md` — Latencia comparativa, arquitectura edge, CI/CD, SLOs
+- `docs/interpretabilidad.md` — Grad-CAM++ P3/P4/P5, activation maps, IoU explicación
+- `MODEL_CARD.md` — Ficha técnica completa con limitaciones declaradas
+
+---
+
+## Hitos Completados
+
+- ✅ **Hito 1** — Estructura repo, split por secuencia (cero fuga), GitHub + tag v0.1.0
+- ✅ **Hito 2** — Dataset verificado, EDA, datasheet, class_distribution
+- ✅ **Hito 3** — Entrenamiento 100 épocas YOLOv8n (batch=8, AMP, early stopping), best.pt epoch 100, export ONNX fp16
+- ✅ **Hito 4** — App FastAPI + MJPEG validada (GPU 320 FPS, CPU 2.9 FPS), vídeo demo 120s
+- ✅ **Hito 5** — Evaluación completa (val/test, por clase, tamaños, OOD, matrices confusión, errores), docs defensa
+
+---
+
+**Proyecto congelado. Sin más modificaciones autorizadas.**
 
 ---
 
