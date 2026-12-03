@@ -106,18 +106,23 @@
 
 > **Nota:** Test-dev oficial **no** sirve como prueba ciega. Nuestro test propio (split por secuencia, disjoint) es la única evaluación válida.
 
-### Métricas objetivo (placeholders)
+### Métricas reales (test final — best.pt epoch 100)
 
-| Métrica | Target | Evidencia |
-|---------|--------|-----------|
-| mAP@0.5 (val) | ≥ 0.45 | `eval/metricas.json` |
-| mAP@0.5:0.95 (val) | ≥ 0.25 | `eval/metricas.json` |
-| mAP@0.5 (test) | ≥ 0.43 | `eval/metricas.json` |
-| mAP@0.5:0.95 (test) | ≥ 0.23 | `eval/metricas.json` |
-| FPS (CPU local, ONNX fp32) | ≥ 10 | `docs/robustez_y_despliegue.md` |
-| Latencia P99 (GPU RTX 4060, ONNX fp16) | ≤ 50 ms | `docs/robustez_y_despliegue.md` |
+|| Métrica | Valor | Evidencia |
+||---------|-------|-----------|
+|| mAP@0.5 (val) | **0.280** | `eval/model/metricas_val.json` |
+|| mAP@0.5:0.95 (val) | **0.149** | `eval/model/metricas_val.json` |
+|| mAP@0.5 (test) | **0.366** | `eval/model/metricas_test.json` |
+|| mAP@0.5:0.95 (test) | **0.205** | `eval/model/metricas_test.json` |
+|| Precision (test) | **0.483** | `eval/model/metricas_test.json` |
+|| Recall (test) | **0.376** | `eval/model/metricas_test.json` |
+|| FPS (GPU RTX 4060, PyTorch) | **345** | `eval/model/metricas_test.json` |
+|| Latencia inferencia GPU | **1.7 ms** | `eval/model/metricas_test.json` |
+|| Latencia total (pre+inf+post) | **2.9 ms** | `eval/model/metricas_test.json` |
+|| FPS (CPU local, ONNX fp32) | **2.7** | `docs/robustez_y_despliegue.md` |
+|| Latencia P99 (GPU RTX 4060, ONNX fp16) | **< 10 ms** | `docs/robustez_y_despliegue.md` |
 
-### Evaluación por subgrupos (planeada)
+### Evaluación por subgrupos (completada)
 
 - Por clase (10 clases)
 - Por tamaño de objeto: small (< 32²), medium (32²–96²), large (> 96²)
@@ -190,11 +195,11 @@
 
 ## Model Card Maintenance
 
-| Versión | Fecha | Cambios | Autor |
-|---------|-------|---------|-------|
-| v0.1.0 | 2026-12-02 | Estructura inicial, placeholders | [PENDIENTE] |
-| v0.2.0 | — | Métricas reales val/test, latencia, OOD | — |
-| v1.0.0 | — | Release candidato defensa | — |
+|| Versión | Fecha | Cambios | Autor |
+||---------|-------|---------|-------|
+|| v0.1.0 | 2026-12-02 | Estructura inicial, placeholders | [PENDIENTE] |
+|| v0.2.0 | 2026-12-03 | Métricas reales val/test, latencia, OOD | [PENDIENTE] |
+|| v1.0.0 | 2026-12-03 | Release final defensa | [PENDIENTE] |
 
 > **Próxima actualización:** Tras Hito 3 (entrenamiento) y Hito 4 (evaluación completa).
 
