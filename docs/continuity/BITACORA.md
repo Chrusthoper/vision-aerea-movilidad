@@ -15,6 +15,7 @@
 || 01:38 | H4/H5 — App e inferencia actualizadas | `app/main.py` y `src/inference/yolo_inference.py` sincronizados: usan `best.pt` y `VISDRONE_CLASSES` (10 clases). Scripts `evaluate.py`, `export_onnx.py`, `ood_test.py`, `gradcam.py` creados y en remoto. | vision-app | `app/main.py`, `src/inference/yolo_inference.py`, `src/evaluate.py`, `src/export_onnx.py`, `src/ood_test.py`, `src/gradcam.py` ||
 || 01:45 | H5 — OOD test ejecutado | 50 imágenes test-dev (61 seqs únicas, distintas a train/val), modelo epoch 20 (best.pt). 1329 detecciones, conf media 0.503, 50/50 con detecciones. Clases: car(718), pedestrian(360), bus/truck(59), van(48), motor(38), people(37), bicycle(4), awning-tricycle/tricycle(3). | vision-modelo | `eval/ood_results/ood_results.json`, `eval/ood_results/visualizations/` ||
 || 01:50 | H3 — Entrenamiento epoch 20/100 | mAP50=0.244 (epoch 19), pérdida box/cls/dfl descendiendo. ETA ~02:17 AM. | vision-modelo | `runs/train2.log` ||
+|| 02:00 | H5 — Evaluación val oficial completada | Modelo epoch 23 (best.pt): mAP@0.5=0.280, mAP@0.5:0.95=0.149, P=0.406, R=0.308. Por clase: car=0.669, pedestrian=0.316, bus=0.382, van=0.317, truck=0.340, motor=0.247, tricycle=0.176, people=0.164, awning-tricycle=0.127, bicycle=0.059. Latencia GPU: 2.4ms infer (~172 FPS). Objetos pequeños AP50 bajo confirmado. | vision-modelo | `eval/model/metricas_val.json`, `eval/model/confusion_matrix_val.npy` ||
 
 ---
 

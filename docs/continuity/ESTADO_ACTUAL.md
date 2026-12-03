@@ -40,19 +40,25 @@
 ## Hitos en curso
 
 - **Hito 3 — Entrenamiento completo:** Fine-tuning YOLOv8n en VisDrone (50-100 épocas), export ONNX, benchmark latencia
-  - **EN PROGRESO:** epoch 20/100, batch=8, imgsz=640, seed=42, patience=20
+  - **EN PROGRESO:** epoch 24/100, batch=8, imgsz=640, seed=42, patience=20
   - VRAM: ~3.3 GB / 8 GB, GPU util: ~95%, ~40s/epoch
   - Checkpoint previo: `runs/detect/runs/train/visdrone_yolov8n_full/weights/last.pt` (epoch 9 previo, batch=16 OOM)
   - Log: `runs/train2.log`
-  - Métricas epoch 19: mAP50=0.244, mAP50-95=0.130, P=0.352, R=0.276 (mejora constante)
+  - Métricas epoch 23 (best.pt actual): mAP50=0.265, mAP50-95=0.144, P=0.385, R=0.292
+  - **Evaluación oficial val completada** (modelo epoch 23): mAP@0.5=0.280, mAP@0.5:0.95=0.149, P=0.406, R=0.308
+  - Por clase AP50: car=0.669, pedestrian=0.316, bus=0.382, van=0.317, truck=0.340, motor=0.247, tricycle=0.176, people=0.164, awning-tricycle=0.127, bicycle=0.059
+  - Objetos pequeños (<32² px = 60.4% cajas): AP50 bajo confirmado
+  - Latencia GPU: 2.4ms inferencia + 0.5ms pre + 2.9ms post = ~5.8ms/img (~172 FPS) ✓
   - ETA finalización: ~02:17 AM (67 min totales)
-  - best.pt actualizado en epoch 20
+  - best.pt actualizado en epoch 23
 - **Hito 4 — Aplicación real-time:** Validar FPS ≥10 / latencia ≤100ms en GPU, grabar vídeo respaldo
   - App actualizada para usar modelo entrenado (`best.pt`) y clases VisDrone
   - Scripts de inferencia, evaluación, export ONNX, OOD, Grad-CAM creados y sincronizados
 - **Hito 5 — Validación:** mAP@0.5, mAP@0.5:0.95, matriz confusión, errores por tipo, prueba OOD
   - **OOD test ejecutado** (modelo epoch 20): 50 imágenes test-dev (61 seqs únicas), 1329 detecciones, conf media 0.503, 50/50 con detecciones
-  - Clases detectadas: car(718), pedestrian(360), bus/truck(59), van(48), motor(38), people(37), bicycle(4), awning-tricycle/tricycle(3)
+  - **Evaluación val oficial completada** (epoch 23): ver métricas arriba
+  - Matriz de confusión guardada: `eval/model/confusion_matrix_val.npy`
+  - Métricas guardadas: `eval/model/metricas_val.json`
 
 ---
 
