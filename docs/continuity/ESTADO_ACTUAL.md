@@ -46,19 +46,21 @@
   - Log: `runs/train2.log`
   - Métricas epoch 23 (best.pt actual): mAP50=0.265, mAP50-95=0.144, P=0.385, R=0.292
   - **Evaluación oficial val completada** (modelo epoch 23): mAP@0.5=0.280, mAP@0.5:0.95=0.149, P=0.406, R=0.308
-  - Por clase AP50: car=0.669, pedestrian=0.316, bus=0.382, van=0.317, truck=0.340, motor=0.247, tricycle=0.176, people=0.164, awning-tricycle=0.127, bicycle=0.059
+  - **Evaluación oficial test completada** (modelo epoch 23): mAP@0.5=0.309, mAP@0.5:0.95=0.169, P=0.425, R=0.333
+  - Por clase AP50 (test): car=0.682, pedestrian=0.345, bus=0.479, van=0.371, truck=0.376, motor=0.282, tricycle=0.171, people=0.185, awning-tricycle=0.127, bicycle=0.072
   - Objetos pequeños (<32² px = 60.4% cajas): AP50 bajo confirmado
-  - Latencia GPU: 2.4ms inferencia + 0.5ms pre + 2.9ms post = ~5.8ms/img (~172 FPS) ✓
+  - Latencia GPU: 2.4-2.5ms inferencia + 0.5ms pre + 2.9-3.1ms post = ~5.8-6.1ms/img (~164-172 FPS) ✓
+  - **ONNX exportado**: `eval/model/visdrone_yolov8n.onnx` (6.0 MB, opset 17, dynamic batch, FP16, simplificado)
   - ETA finalización: ~02:17 AM (67 min totales)
   - best.pt actualizado en epoch 23
 - **Hito 4 — Aplicación real-time:** Validar FPS ≥10 / latencia ≤100ms en GPU, grabar vídeo respaldo
   - App actualizada para usar modelo entrenado (`best.pt`) y clases VisDrone
-  - Scripts de inferencia, evaluación, export ONNX, OOD, Grad-CAM creados y sincronizados
+  - Scripts de inferencia, evaluación, export ONNX, ODD, Grad-CAM creados y sincronizados
 - **Hito 5 — Validación:** mAP@0.5, mAP@0.5:0.95, matriz confusión, errores por tipo, prueba OOD
   - **OOD test ejecutado** (modelo epoch 20): 50 imágenes test-dev (61 seqs únicas), 1329 detecciones, conf media 0.503, 50/50 con detecciones
-  - **Evaluación val oficial completada** (epoch 23): ver métricas arriba
-  - Matriz de confusión guardada: `eval/model/confusion_matrix_val.npy`
-  - Métricas guardadas: `eval/model/metricas_val.json`
+  - **Evaluación val/test oficial completada** (epoch 23): ver métricas arriba
+  - Matrices de confusión guardadas: `eval/model/confusion_matrix_val.npy`, `eval/model/confusion_matrix_test.npy`
+  - Métricas guardadas: `eval/model/metricas_val.json`, `eval/model/metricas_test.json`
 
 ---
 
