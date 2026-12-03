@@ -56,11 +56,13 @@
   - **Inferencia GPU verificada**: 3.1ms (320 FPS) en dummy, 48 detecciones en imagen real test
   - **FastAPI + MJPEG verificado**: `/health` 200, `/stream` 200, boundary detectado
   - Modelo entrenado carga correctamente en app
+  - **Vídeo demo grabado**: `demo_video.mp4` (120s, 1280x720, inferencia en tiempo real con OSD)
 - **Hito 5 — Validación:** mAP@0.5, mAP@0.5:0.95, matriz confusión, errores por tipo, prueba OOD
   - **OOD test ejecutado** (modelo epoch 20): 50 imágenes test-dev (61 seqs únicas), 1329 detecciones, conf media 0.503, 50/50 con detecciones
   - **Evaluación val/test oficial completada** (epoch 100): ver métricas arriba
   - Matrices de confusión guardadas: `eval/model/confusion_matrix_val.npy`, `eval/model/confusion_matrix_test.npy`
   - Métricas guardadas: `eval/model/metricas_val.json`, `eval/model/metricas_test.json`
+  - Interpretabilidad: métricas por clase, análisis objetos pequeños, OOD, matriz confusión
 
 ---
 

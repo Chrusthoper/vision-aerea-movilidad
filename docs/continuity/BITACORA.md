@@ -21,6 +21,7 @@
 || 02:35 | H3 — Entrenamiento completado (100 épocas) | mAP@0.5=0.332, mAP@0.5:0.95=0.183, P=0.465, R=0.341. Best.pt final epoch 100. | vision-modelo | `runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt`, `runs/train2.log` ||
 || 02:40 | H5 — Evaluación test final (epoch 100) | mAP@0.5=0.366, mAP@0.5:0.95=0.205, P=0.483, R=0.376. Por clase: car=0.719, pedestrian=0.408, bus=0.548, van=0.432, truck=0.448, motor=0.341, tricycle=0.248, people=0.227, awning-tricycle=0.173, bicycle=0.119. Small AP50-95=0.100. Latencia 2.9ms (~345 FPS). | vision-modelo | `eval/model/metricas_test.json`, `eval/model/confusion_matrix_test.npy` ||
 || 02:45 | H4 — Inferencia GPU + FastAPI validados | YOLOInference: 3.1ms (320 FPS). Imagen real: 48 detecciones. FastAPI: /health 200, /stream 200 MJPEG boundary ✓. Modelo best.pt carga OK. | vision-app | `test_app_gpu.py`, `test_fastapi_video.py` ||
+|| 02:50 | H4 — Vídeo demo grabado (2 min) | `demo_video.mp4` 120s, 1280x720, 1175 frames, inferencia tiempo real con OSD (FPS, latencia, conf). Modelo best.pt epoch 100. | vision-app | `demo_video.mp4`, `create_demo_video.py` ||
 
 ---
 
