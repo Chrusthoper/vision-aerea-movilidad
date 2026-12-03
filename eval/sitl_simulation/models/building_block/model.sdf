@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <model name="building_block">
+    <static>true</static>
+    <self_collide>false</self_collide>
+    <link name="building">
+      <inertial>
+        <mass>0</mass>
+        <pose>0 0 0 0 0 0</pose>
+        <inertia>
+          <ixx>1</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>1</iyy><iyz>0</iyz><izz>1</izz>
+        </inertia>
+      </inertial>
+      <collision name="building_collision">
+        <pose>0 0 7.5 0 0 0</pose>
+        <geometry><box><size>40 40 15</size></box></geometry>
+      </collision>
+      <visual name="building_visual">
+        <pose>0 0 7.5 0 0 0</pose>
+        <geometry><box><size>40 40 15</size></box></geometry>
+        <material>
+          <ambient>0.4 0.4 0.35 1</ambient>
+          <diffuse>0.6 0.6 0.55 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+          <pbr>
+            <metal>
+              <albedo>0.6 0.6 0.55 1</albedo>
+              <roughness>0.8</roughness>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,301 @@
+# Configuración Experimentos SITL — vision-aerea-movilidad
+# Compatible con SIMULATION_ARCHITECTURE.md y SCENARIO_DESIGN.md
+
+# === Configuración Base ===
+base:
+  # Mundo y entorno
+  world: "urban_intersection.sdf"
+  drone_model: "x500_camera"
+
+  # Cámara
+  camera:
+    width: 1280
+    height: 720
+    fps: 30
+    fov_h_deg: 90
+    pitch_deg: -45
+    offset_x: 0.15
+    offset_z: 0.05
+    format: "BGR8"
+
+  # Drón
+  drone:
+    initial_altitude: 25.0
+    initial_position: [0, 0, 25]
+    initial_yaw: 0.0
+
+  # Actores (tráfico)
+  actors:
+    vehicles: 4
+    pedestrians: 8
+    vehicle_types: ["sedan", "bus", "van", "motorcycle"]
+    vehicle_speeds_kmh: [50, 30, 40, 60]
+    pedestrian_speed_kmh: 5
+
+  # Iluminación
+  lighting:
+    time: "16:00"
+    shadows: true
+    sun_azimuth: 225
+    sun_elevation: 30
+
+  # Simulación
+  simulation:
+    duration_sec: 120
+    real_time_factor: 1.0
+    physics_step: 0.001  # 1 kHz physics
+
+  # Streaming GStreamer
+  gstreamer:
+    host: "host.docker.internal"
+    port: 5600
+    bitrate_kbps: 4000
+    codec: "h264"
+    preset: "superfast"
+    tune: "zerolatency"
+
+  # Salida
+  output:
+    record_video: true
+    video_path: "eval/sitl_simulation/videos/"
+    video_codec: "mp4v"
+    record_gt: true
+    gt_path: "eval/sitl_simulation/ground_truth/"
+    metrics_path: "eval/sitl_simulation/runtime_metrics.json"
+
+# === Matriz de Experimentos ===
+experiments:
+  # S1: Baseline 20m
+  - id: "S1"
+    name: "baseline_20m"
+    inherits: "base"
+    drone:
+      initial_altitude: 20.0
+    camera:
+      pitch_deg: -45
+    actors:
+      vehicles: 4
+      pedestrians: 8
+    lighting:
+      time: "16:00"
+    simulation:
+      duration_sec: 60
+
+  # S2: Altitud 50m
+  - id: "S2"
+    name: "alt_50m"
+    inherits: "base"
+    drone:
+      initial_altitude: 50.0
+    simulation:
+      duration_sec: 60
+
+  # S3: Rampa altitud 10→50m
+  - id: "S3"
+    name: "alt_ramp_10_50"
+    inherits: "base"
+    drone:
+      initial_altitude: 10.0
+    trajectory:
+      type: "altitude_ramp"
+      start_alt: 10.0
+      end_alt: 50.0
+      duration_sec: 60
+    simulation:
+      duration_sec: 70
+
+  # S4: Rampa pitch -10° → -90°
+  - id: "S4"
+    name: "pitch_ramp_frontal_nadir"
+    inherits: "base"
+    camera:
+      pitch_deg: -10
+    trajectory:
+      type: "pitch_ramp"
+      start_pitch_deg: -10
+      end_pitch_deg: -90
+      duration_sec: 60
+    simulation:
+      duration_sec: 70
+
+  # S5: Vuelo estacionario (hover)
+  - id: "S5"
+    name: "hover_60s"
+    inherits: "base"
+    drone:
+      initial_altitude: 25.0
+    trajectory:
+      type: "hover"
+      duration_sec: 60
+    simulation:
+      duration_sec: 70
+
+  # S6: Vuelo lateral (crab)
+  - id: "S6"
+    name: "lateral_crab"
+    inherits: "base"
+    drone:
+      initial_altitude: 25.0
+    trajectory:
+      type: "lateral"
+      velocity_ms: 3.0
+      direction: "right"  # right/left
+      duration_sec: 60
+    simulation:
+      duration_sec: 70
+
+  # S7: Vibración cámara
+  - id: "S7"
+    name: "camera_vibration"
+    inherits: "base"
+    camera:
+      pitch_deg: -45
+    trajectory:
+      type: "pitch_oscillation"
+      center_pitch_deg: -45
+      amplitude_deg: 15
+      frequency_hz: 2.0
+      duration_sec: 60
+    simulation:
+      duration_sec: 70
+
+  # S8: Tráfico denso
+  - id: "S8"
+    name: "dense_traffic"
+    inherits: "base"
+    actors:
+      vehicles: 8
+      pedestrians: 16
+    simulation:
+      duration_sec: 90
+
+  # S9: Tráfico escaso
+  - id: "S9"
+    name: "sparse_traffic"
+    inherits: "base"
+    actors:
+      vehicles: 1
+      pedestrians: 2
+    simulation:
+      duration_sec: 60
+
+  # S10: Oclusión por edificio
+  - id: "S10"
+    name: "occlusion_building"
+    inherits: "base"
+    trajectory:
+      type: "behind_building"
+      building: "NE"
+      altitude: 25.0
+      duration_sec: 60
+    simulation:
+      duration_sec: 70
+
+  # S11: Iluminación mañana
+  - id: "S11"
+    name: "light_morning"
+    inherits: "base"
+    lighting:
+      time: "10:00"
+      sun_elevation: 60
+      sun_azimuth: 180
+
+  # S12: Iluminación tarde (baseline)
+  - id: "S12"
+    name: "light_afternoon"
+    inherits: "base"
+    lighting:
+      time: "16:00"
+      sun_elevation: 30
+      sun_azimuth: 225
+
+  # S13: Iluminación noche
+  - id: "S13"
+    name: "light_night"
+    inherits: "base"
+    lighting:
+      time: "22:00"
+      sun_elevation: -30
+      streetlights: true
+      shadows: false
+    camera:
+      # Ajustar exposición virtual via gain en post-proceso
+      gain: 2.0
+
+  # S14: Nublado
+  - id: "S14"
+    name: "light_overcast"
+    inherits: "base"
+    lighting:
+      time: "14:00"
+      clouds: true
+      shadows: false
+      diffuse_factor: 0.6
+
+# === Configuración Modelo YOLO (inmutable, tag v1.0-final) ===
+yolo:
+  model_path: "best.pt"  # SHA256: 678ed65a144d96e88b78d48259d020b5a5b3ebb11080cf08b575a362ca239a3f
+  device: "cuda:0"
+  conf: 0.25
+  iou: 0.45
+  imgsz: 640
+  classes: [0,1,2,3,4,5,6,7,8,9]  # todas las clases VisDrone
+  class_names:
+    0: "pedestrian"
+    1: "people"
+    2: "bicycle"
+    3: "car"
+    4: "van"
+    5: "truck"
+    6: "tricycle"
+    7: "awning-tricycle"
+    8: "bus"
+    9: "motor"
+
+# === Métricas a Registrar ===
+metrics:
+  pipeline_latency_ms:
+    - gazebo_render
+    - gstreamer_encode
+    - network_transport
+    - gstreamer_decode
+    - yolo_inference
+    - mjpeg_encode
+    - total_e2e
+  fps:
+    - gazebo_camera
+    - received
+    - inference
+    - stream_output
+  detections_per_frame:
+    - mean
+    - std
+    - min
+    - max
+  gpu_vram_mb:
+    - gazebo
+    - yolo
+    - total
+  cpu_percent: true
+  gpu_util_percent: true
+
+# === Puertos ===
+ports:
+  mavlink_qgc: 14550
+  mavlink_ros2: 14540
+  gstreamer_video: 5600
+  fastapi: 8002
+  ros2_dds_range: [7400, 7500]
+
+# === Recursos Reservados ===
+resources:
+  gpu_vram_mb:
+    gazebo: 3000
+    yolo: 2000
+    total_max: 5500
+  ram_gb:
+    container: 8
+    host: 4
+    total_max: 12
+  cpu_cores: 4
+  disk_gb: 20

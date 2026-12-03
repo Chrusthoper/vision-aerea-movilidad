@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <model name="vehicle_motorcycle">
+    <static>false</static>
+    <self_collide>false</self_collide>
+    <link name="chassis">
+      <inertial>
+        <mass>250</mass>
+        <pose>0 0 0.5 0 0 0</pose>
+        <inertia>
+          <ixx>5</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>20</iyy><iyz>0</iyz><izz>20</izz>
+        </inertia>
+      </inertial>
+      <collision name="chassis_collision">
+        <pose>0 0 0.5 0 0 0</pose>
+        <geometry><box><size>2.0 0.8 1.2</size></box></geometry>
+      </collision>
+      <visual name="chassis_visual">
+        <pose>0 0 0.5 0 0 0</pose>
+        <geometry><box><size>2.0 0.8 1.2</size></box></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.2 0.2 0.2 1</diffuse>
+          <specular>0.6 0.6 0.6 1</specular>
+        </material>
+      </visual>
+      <visual name="wheel_f"><pose>0.9 0 0.3 0 0 1.5708</pose><geometry><cylinder><radius>0.3</radius><length>0.15</length></cylinder></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material></visual>
+      <visual name="wheel_r"><pose>-0.9 0 0.3 0 0 1.5708</pose><geometry><cylinder><radius>0.3</radius><length>0.15</length></cylinder></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material></visual>
+    </link>
+    <plugin name="actor_plugin" filename="gz-sim-actor-system">
+      <animation><name>drive</name><interpolate_x>true</interpolate_x></animation>
+      <trajectory>
+        <waypoint><time>0</time><pose>100 -20 0.5 0 0 3.14159</pose></waypoint>
+        <waypoint><time>15</time><pose>-100 -20 0.5 0 0 3.14159</pose></waypoint>
+        <waypoint><time>30</time><pose>100 -20 0.5 0 0 3.14159</pose></waypoint>
+      </trajectory>
+    </plugin>
+  </model>
+</sdf>
