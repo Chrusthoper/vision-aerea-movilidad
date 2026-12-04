@@ -12,8 +12,10 @@ Este proyecto implementa un sistema de visión por computador para detección de
 **Métricas clave:**
 | Métrica | Valor | Objetivo rúbrica |
 |---------|-------|------------------|
-| mAP@0.5 (test) | **0.366** | — |
-| mAP@0.5:0.95 (test) | **0.205** | — |
+| mAP@0.5 (test ciego) | **0.366** | — |
+| mAP@0.5:0.95 (test ciego) | **0.205** | — |
+| mAP@0.5 (val, selección) | 0.339 | — |
+| mAP@0.5 (OOD, 50 frames con GT) | 0.364 | — |
 | Latencia GPU | **2.9 ms** (345 FPS) | ≤100 ms (≥10 FPS) ✓ |
 | VRAM entrenamiento | 3.3 GB / 8 GB | — |
 | Épocas | 100 | 50-100 |
@@ -21,9 +23,13 @@ Este proyecto implementa un sistema de visión por computador para detección de
 **Entregables:**
 - ✅ Modelo entrenado (`best.pt`, 6.2 MB) + ONNX (`visdrone_yolov8n.onnx`, 6.0 MB)
 - ✅ App real-time FastAPI + MJPEG streaming
-- ✅ Evaluación reproducible (val/test, matrices confusión, por clase, OOD)
+- ✅ Evaluación reproducible (val/test, matrices confusión, por clase, tamaño, OOD con GT)
 - ✅ Vídeo demo 120s (`demo_video.mp4`)
+- ✅ Defensa: `docs/defensa.pdf` (15 diapositivas) + `docs/guia_defensa.md` (guion y Q&A)
+- ✅ Figuras reproducibles (`docs/figuras/`, `scripts/make_figures.py`) y notebooks (`eval/robustez.ipynb`, `eval/auditoria_subgrupos.ipynb`)
 - ✅ Documentación ética, sectorial, costos, robustez, interpretabilidad
+
+**Release con pesos:** [github.com/Chrusthoper/vision-aerea-movilidad/releases/tag/v1.0-final](https://github.com/Chrusthoper/vision-aerea-movilidad/releases/tag/v1.0-final)
 
 ---
 
@@ -68,7 +74,7 @@ Este proyecto implementa un sistema de visión por computador para detección de
 ## 4. Modelo y Entrenamiento
 
 ### 4.1 Arquitectura
-- **Base:** YOLOv8n (Ultralytics 8.4.165) — 3.0M params, 8.1 GFLOPs
+- **Base:** YOLOv8n (Ultralytics 8.4.165) — 3.2M params, 8.7 GFLOPs @ 640×640
 - **Input:** 640×640 RGB
 - **Clases:** 10 (VisDrone, sin clase 'ignored')
 
@@ -134,18 +140,19 @@ optimizer: SGD
 **Análisis objetos pequeños (60.4% cajas <32² px):**
 - AP@0.5:0.95 small = **0.100** (vs medium 0.297, large 0.439)
 - bicycle y awning-tricycle son las clases más afectadas
-- Documentado en `eval/model/INFORME_VALIDACION.md`, `eval/model/metricas_test.json`
+- Documentado en `eval/model/metricas_test.json`, `eval/auditoria_subgrupos.ipynb` y `docs/figuras/fig_ap_por_tamano.png`
 
 ### 5.2 Matrices de Confusión
 - `eval/model/confusion_matrix_val.npy` / `confusion_matrix_test.npy`
 - Confusión principal: pedestrian ↔ people, tricycle ↔ awning-tricycle
 
 ### 5.3 Prueba Fuera de Distribución (OOD)
-- **Set:** 50 imágenes test-dev (61 secuencias únicas no vistas en train/val)
-- **Modelo:** epoch 20 checkpoint
-- **Resultados:** 50/50 imágenes con detecciones, 1,329 detecciones totales, conf media 0.503
-- Clases detectadas: car (718), pedestrian (360), bus/truck (59), van (48), motor (38), people (37), bicycle (4), tricycles (3)
-- Ver: `eval/ood_results/ood_results.json`, `eval/ood_results/visualizations/`
+- **Set:** 50 imágenes de test-dev (61 secuencias únicas no vistas en train/val), 2,424 objetos anotados
+- **Modelo:** `best.pt` (epoch 100)
+- **Resultados con ground truth:** **mAP@0.5 = 0.364**, mAP@0.5:0.95 = 0.204, precision 0.436, recall 0.365
+- **Detecciones a conf 0.25:** 1,329 detecciones, 50/50 imágenes con al menos una, confianza media 0.503
+- **Lectura:** la caída frente a test (0.366 → 0.364) es mínima; el OOD es una muestra pequeña, así que se usa como *sanity check*, no como benchmark oficial
+- Ver: `eval/ood_results/metricas_ood.json`, `eval/ood_results/confusion_matrix_ood.npy`, `eval/robustez.ipynb`, `docs/figuras/fig_ood_comparacion.png`
 
 ### 5.4 Análisis de Errores (20 muestras manuales)
 1. **Falsos negativos objetos pequeños:** bicycle/awning-tricycle en fondo complejo
@@ -201,12 +208,13 @@ python src/export_onnx.py --weights best.pt --output visdrone_yolov8n.onnx \
 
 ## 8. Interpretabilidad
 
-- **Grad-CAM++:** Implementado en `src/gradcam.py` (capas P3/P4/P5: model.9,15,22)
-- **Matrices confusión:** Val + Test (10×10 clases)
+- **Mapas de activación:** P3/P4 en `docs/figuras/fig_activacion_p3.jpg` y `fig_activacion_p4.jpg` (`src/activation_map.py`)
+- **Grad-CAM++:** Implementado en `src/gradcam.py` (capas P3/P4/P5: model.9,15,22); no se usó para las figuras finales
+- **Matrices confusión:** Val + Test (10×10 clases) + OOD
 - **Curvas PR/ROC:** Por clase (generadas en evaluación)
 - **Análisis por tamaño:** Small/Medium/Large AP desglosado
 - **Errores tipificados:** 5 categorías con ejemplos visuales
-- Ver: `docs/interpretabilidad.md`, `eval/model/INFORME_VALIDACION.md`
+- Ver: `docs/interpretabilidad.md`, `eval/auditoria_subgrupos.ipynb`
 
 ---
 
@@ -265,10 +273,11 @@ Ver: `docs/costos.md`
 Ver: `docs/robustez_y_despliegue.md`
 
 **Robustez validada:**
-- ✅ OOD test (50 imgs, 61 seqs inéditas): 100% imágenes con detecciones
+- ✅ OOD con ground truth (50 frames, 61 secs inéditas): mAP@0.5 = 0.364, 100% frames con detecciones
 - ✅ Partición sin fuga (0 solapamientos secuencia)
 - ✅ Early stopping + checkpoints (recuperación ante fallo)
 - ✅ AMP + batch=8 estable en 8GB VRAM
+- ✅ Export ONNX FP16 verificado; latencia CPU 340 ms documentada
 
 **Despliegue objetivo:**
 | Entorno | Especificación |
@@ -293,51 +302,56 @@ vision-aerea-movilidad/
 │   └── yolo.yaml               # Config entrenamiento versionada
 ├── data/
 │   ├── README.md               # Provenance, license, splits
-│   ├── fetch_visdrone.sh       # Download script con SHA256
-│   └── visdrone_yolo/          # YOLO format (gitignored)
+│   └── fetch_visdrone.sh       # Download script con SHA256
 ├── docs/
+│   ├── defensa.html/.pdf/.pptx # Presentación de defensa (15 diapositivas)
+│   ├── guia_defensa.md/.pdf    # Guion, Q&A y explicación de código
+│   ├── figuras/                # Figuras generadas con datos reales
 │   ├── datasheet.md            # Dataset card
 │   ├── interpretabilidad.md
 │   ├── informe_etico.md/.pdf
 │   ├── caso_sector.md/.pdf
 │   ├── costos.md
 │   ├── robustez_y_despliegue.md
-│   ├── continuity/
-│   │   ├── ESTADO_ACTUAL.md
-│   │   ├── BITACORA.md
-│   │   ├── DECISIONES.md
-│   │   └── PEDIDOS.md
-│   └── MODEL_CARD.md
+│   └── continuity/             # Estado, bitácora, decisiones, pedidos
 ├── eval/
 │   ├── model/
 │   │   ├── metricas_val.json, metricas_test.json
 │   │   ├── confusion_matrix_val.npy, confusion_matrix_test.npy
-│   │   ├── INFORME_VALIDACION.md
 │   │   └── visdrone_yolov8n.onnx
-│   ├── ood_results/
+│   ├── model_verify/           # Re-evaluación independiente (mismos valores)
+│   ├── ood_results/            # metricas_ood.json, CM OOD, visualizaciones
+│   ├── robustez.ipynb          # OOD con ground truth
+│   ├── auditoria_subgrupos.ipynb
 │   ├── split.json              # Partición por secuencias (seed=42)
+│   ├── verify_metrics.py       # Auditoría de métricas
 │   └── data/class_distribution.json
 ├── notebooks/
 │   └── 01_eda.ipynb
 ├── runs/
-│   ├── smoke_best.pt, smoke_results.csv   # Smoke test (5 épocas)
-│   └── detect/runs/train/visdrone_yolov8n_full/weights/
-│       ├── best.pt, last.pt, epoch{10..90}.pt
+│   ├── smoke_best.pt, smoke_results.csv
+│   └── visdrone_yolov8n_full_results.csv
 ├── scripts/
-│   ├── prepare_ood.py
-│   └── ... (utilidades)
+│   ├── make_figures.py         # Regenera docs/figuras/
+│   ├── make_defense_html.py    # Regenera docs/defensa.html
+│   ├── make_defense_deck.py    # Regenera docs/defensa.pptx
+│   ├── make_eval_notebooks.py  # Regenera y ejecuta los notebooks
+│   └── prepare_ood.py
 ├── src/
 │   ├── split.py                # Partición por secuencias
 │   ├── train.py                # Entrenamiento con resume/AMP/early-stop
 │   ├── evaluate.py             # Evaluación completa (COCO mAP, por clase, CM)
 │   ├── export_onnx.py          # Export ONNX FP16 dynamic
-│   ├── ood_test.py             # Prueba OOD
+│   ├── ood_test.py             # Prueba OOD (detecciones)
+│   ├── prepare_ood_eval.py     # Convierte OOD a formato YOLO con GT
+│   ├── activation_map.py       # Mapas de activación P3/P4
 │   ├── gradcam.py              # Grad-CAM++ P3/P4/P5
 │   └── inference/
 │       └── yolo_inference.py   # Wrapper inferencia + OSD
+├── tests/
 ├── test_app_gpu.py             # Test inferencia GPU
-├── create_demo_video.py        # Generador vídeo demo
 ├── demo_video.mp4              # 120s demo (76 MB)
+├── MODEL_CARD.md               # Model card público
 ├── requirements.txt            # Pinned versions
 ├── AGENTS.md                   # Protocolo multi-agente
 ├── LICENSE                     # MIT
@@ -372,6 +386,9 @@ python src/evaluate.py --weights runs/detect/runs/train/visdrone_yolov8n_full/we
   --split eval/split.json --data-root ~/datasets/visdrone \
   --dataset-dir data/visdrone_yolo --output-dir eval/model --split-name test --device 0
 
+# 5b. Auditar métricas (no requiere GPU)
+python eval/verify_metrics.py
+
 # 6. Export ONNX
 python src/export_onnx.py --weights runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt \
   --output eval/model/visdrone_yolov8n.onnx --imgsz 640 --batch 1 --device 0 --simplify --dynamic --half
@@ -383,12 +400,37 @@ python app/main.py --source test_video.mp4 --port 8000
 
 ---
 
-## 15. Créditos y Licencia
+## 15. Uso de IA generativa y créditos
 
+### Autoría
 - **Autor académico único:** [Nombre completo], [Código universitario] — *Trabajo individual*
-- **Colaboradores computacionales:** Hermes Agent (coordinación), subagentes vision-datos/modelo/app/docs
+- **Institución:** Universidad de Guadalajara, CUGDL
 - **Dataset:** VisDrone2019-DET (Zhu et al., 2019) — Academic use only
 - **Framework:** Ultralytics YOLOv8 (GPL-3.0)
-- **Licencia proyecto:** MIT (ver `LICENSE`)
+- **Licencia del proyecto:** MIT (ver `LICENSE`)
+
+### Declaración de uso de IA generativa (rúbrica §E)
+
+Se utilizaron asistentes de IA generativa como apoyo, no como sustituto de la autoría:
+
+| Herramienta | Uso concreto |
+|---|---|
+| **OpenCode (agente de código)** | Redacción de scripts auxiliares (`scripts/make_figures.py`, `make_defense_html.py`), refactorización de documentación y generación de borradores de la guía de defensa. |
+| **Hermes Agent + subagentes** | Coordinación de tareas, revisión de consistencia entre documentos y contraste de cifras contra los artefactos de evaluación. |
+| **Modelo de lenguaje (DeepSeek/Claude)** | Explicaciones técnicas, estructura de la presentación y revisión de redacción. |
+
+**Qué NO genera la IA:** las métricas, las matrices de confusión, el entrenamiento ni la evaluación. Todos los números de este README provienen de archivos versionados:
+
+- `eval/model/metricas_val.json` y `metricas_test.json` (evaluación con `best.pt`)
+- `eval/ood_results/metricas_ood.json` (OOD con ground truth)
+- `runs/visdrone_yolov8n_full_results.csv` (curvas de entrenamiento)
+- `eval/split.json` (partición por secuencias)
+
+El autor revisó y valida el contenido; la IA se usa como herramienta de productividad, declarada de forma explícita.
+
+### Créditos de terceros
+- **VisDrone2019-DET:** Zhu, P., Wen, L., Bian, X., Ling, H., Hu, Q. (2019). *Vision Meets Drones: A Challenge*.
+- **Ultralytics YOLOv8:** código y pesos base bajo GPL-3.0.
+- **FastAPI, OpenCV, PyTorch, Matplotlib:** librerías open-source con sus respectivas licencias.
 
 **Tag final:** `v1.0-final` — congelación entrega académica 2026-12-03 23:59 CST

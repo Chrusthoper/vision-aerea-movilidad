@@ -1,6 +1,6 @@
 # Model Card: YOLOv8n Fine-tuned on VisDrone2019-DET
 
-> **Status:** Borrador — se completará con métricas reales tras entrenamiento y evaluación.
+> **Status:** Final — métricas verificadas contra `best.pt` (epoch 100), split por secuencia sin fuga y OOD con ground truth.
 
 ---
 
@@ -9,7 +9,7 @@
 | Campo | Valor |
 |-------|-------|
 | **Nombre** | `vision-aerea-yolov8n-visdrone` |
-| **Versión** | `v0.1.0` (preliminar) |
+| **Versión** | `v1.0.0` (final) |
 | **Tipo** | Detección de objetos (one-stage, anchor-free) |
 | **Arquitectura base** | YOLOv8n (Ultralytics) — 3.2M parámetros, 8.7 GFLOPs @ 640×640 |
 | **Entrenamiento** | Fine-tuning desde pesos COCO (`yolov8n.pt`) |
@@ -69,22 +69,22 @@
 | **Fuga verificada** | 0 (split oficial tenía 24 secuencias fugadas train↔val) |
 | **Datasheet** | `docs/datasheet.md` — SHA256, distribución clases, 20+ muestras, anomalía test-dev |
 
-### Distribución de clases (train, aprox.)
+### Distribución de clases (train, instancias)
 
-| Clase | Imágenes | % | Nota |
-|-------|----------|---|------|
-| pedestrian | ~45,000 | 38% | Dominante |
-| car | ~32,000 | 27% | Dominante |
-| bicycle | ~8,500 | 7% | |
-| van | ~7,200 | 6% | |
-| truck | ~5,800 | 5% | |
-| motor | ~4,500 | 4% | |
-| tricycle | ~3,800 | 3% | |
-| people | ~3,200 | 3% | |
-| awning-tricycle | ~2,100 | 2% | Rara |
-| bus | ~1,500 | 1% | Muy rara |
+| Clase | Instancias | % | Nota |
+|-------|------------|---|------|
+| car | 144,867 | 42.2% | Dominante |
+| pedestrian | 79,337 | 23.1% | Dominante |
+| motor | 29,647 | 8.6% | |
+| people | 27,059 | 7.9% | |
+| van | 24,956 | 7.3% | |
+| truck | 12,875 | 3.8% | |
+| bicycle | 10,480 | 3.1% | |
+| bus | 5,926 | 1.7% | Rara |
+| tricycle | 4,812 | 1.4% | Rara |
+| awning-tricycle | 3,246 | 0.9% | Muy rara |
 
-> **Desbalance:** Ratio máx/min ≈ 30:1. Clases raras (`bus`, `awning-tricycle`) tienen < 3% muestras.
+> **Desbalance:** Ratio máx/min ≈ 45:1. Clases raras (`bus`, `awning-tricycle`, `tricycle`) tienen < 2% de las instancias. Fuente: `eval/data/class_distribution.json`.
 
 ### Preprocesamiento
 
@@ -110,24 +110,26 @@
 
 || Métrica | Valor | Evidencia |
 ||---------|-------|-----------|
-|| mAP@0.5 (val) | **0.280** | `eval/model/metricas_val.json` |
-|| mAP@0.5:0.95 (val) | **0.149** | `eval/model/metricas_val.json` |
-|| mAP@0.5 (test) | **0.366** | `eval/model/metricas_test.json` |
-|| mAP@0.5:0.95 (test) | **0.205** | `eval/model/metricas_test.json` |
+|| mAP@0.5 (val) | **0.339** | `eval/model/metricas_val.json` |
+|| mAP@0.5:0.95 (val) | **0.184** | `eval/model/metricas_val.json` |
+|| mAP@0.5 (test ciego) | **0.366** | `eval/model/metricas_test.json` |
+|| mAP@0.5:0.95 (test ciego) | **0.205** | `eval/model/metricas_test.json` |
 || Precision (test) | **0.483** | `eval/model/metricas_test.json` |
 || Recall (test) | **0.376** | `eval/model/metricas_test.json` |
-|| FPS (GPU RTX 4060, PyTorch) | **345** | `eval/model/metricas_test.json` |
-|| Latencia inferencia GPU | **1.7 ms** | `eval/model/metricas_test.json` |
-|| Latencia total (pre+inf+post) | **2.9 ms** | `eval/model/metricas_test.json` |
-|| FPS (CPU local, ONNX fp32) | **2.7** | `docs/robustez_y_despliegue.md` |
-|| Latencia P99 (GPU RTX 4060, ONNX fp16) | **< 10 ms** | `docs/robustez_y_despliegue.md` |
+|| mAP@0.5 (OOD, 50 img / 2,424 obj) | **0.364** | `eval/ood_results/metricas_ood.json` |
+|| mAP@0.5:0.95 (OOD) | **0.204** | `eval/ood_results/metricas_ood.json` |
+|| FPS (GPU RTX 4060, PyTorch) | **345** | `docs/robustez_y_despliegue.md` §1 |
+|| Latencia inferencia GPU | **1.7 ms** | `docs/robustez_y_despliegue.md` §1 |
+|| Latencia total (pre+inf+post) | **2.9 ms** | `docs/robustez_y_despliegue.md` §1 |
+|| FPS (CPU local, ONNX fp32) | **2.7** | `docs/robustez_y_despliegue.md` §1 |
+|| Latencia CPU (ONNX fp32) | **340 ms** | `docs/robustez_y_despliegue.md` §1 |
 
 ### Evaluación por subgrupos (completada)
 
 - Por clase (10 clases)
 - Por tamaño de objeto: small (< 32²), medium (32²–96²), large (> 96²)
 - Por densidad de escena (baja/media/alta — heurística boxes/frame)
-- OOD: ≥ 50 frames propios (diferente ciudad, altura, hora) en `eval/robustez.ipynb`
+- OOD: 50 frames de test-dev (61 secuencias no vistas) **con ground truth** — mAP@0.5 = 0.364, mAP@0.5:0.95 = 0.204 (`eval/ood_results/metricas_ood.json`, `eval/robustez.ipynb`)
 
 ---
 
@@ -164,7 +166,7 @@
 - **Model Card** público (este documento) + `docs/interpretabilidad.md` (Grad-CAM/activation maps)
 - **Código abierto** (MIT) — auditoría independiente posible
 - **Evidencia reproducible:** `eval/verify_metrics.py` (agente distinto al entrenador)
-- **Vídeo de respaldo:** `docs/figuras/demo_backup.mp4` (demo real, no render)
+- **Vídeo de respaldo:** `demo_video.mp4` (120 s, demo real, no render)
 
 ---
 
@@ -199,9 +201,9 @@
 ||---------|-------|---------|-------|
 || v0.1.0 | 2026-12-02 | Estructura inicial, placeholders | [PENDIENTE] |
 || v0.2.0 | 2026-12-03 | Métricas reales val/test, latencia, OOD | [PENDIENTE] |
-|| v1.0.0 | 2026-12-03 | Release final defensa | [PENDIENTE] |
+|| v1.0.0 | 2026-12-04 | Release final: métricas val/test/OOD con GT, figuras, defensa y auditoría | [PENDIENTE] |
 
-> **Próxima actualización:** Tras Hito 3 (entrenamiento) y Hito 4 (evaluación completa).
+> **Próxima actualización:** tras la defensa oral o al reentrenar con datos locales (Guadalajara).
 
 ---
 

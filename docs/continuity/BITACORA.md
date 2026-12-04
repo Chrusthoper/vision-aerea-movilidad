@@ -26,6 +26,31 @@
 
 ---
 
+## 2026-12-04
+
+| Hora | Hito/Acción | Detalle | Responsable | Evidencia |
+|------|-------------|---------|-------------|-----------|
+| 05:15 | H5 — Métricas val/test re-evaluadas | `best.pt` epoch 100 re-evaluado con el split congelado: val mAP@0.5=0.339 / 0.184, test 0.366 / 0.205. Se reemplazaron los JSON obsoletos de epoch 23. | vision-docs | `eval/model/metricas_val.json`, `eval/model/metricas_test.json`, `eval/model_verify/` |
+| 05:25 | H5 — OOD con ground truth | 50 frames test-dev (61 secs, 2,424 objetos): mAP@0.5=0.364, mAP@0.5:0.95=0.204. Se corrigió la narrativa que decía “sin GT / solo proxy”. | vision-docs | `eval/ood_results/metricas_ood.json`, `confusion_matrix_ood.npy` |
+| 05:30 | Docs — Figuras y notebooks | 12 figuras en `docs/figuras/`; notebooks `robustez.ipynb` y `auditoria_subgrupos.ipynb` ejecutados sin errores. | vision-docs | `scripts/make_figures.py`, `scripts/make_eval_notebooks.py` |
+| 05:39 | Docs — Defensa generada | `docs/defensa.pdf` (15 diapositivas, 960×540) y `docs/defensa.pptx`; `docs/guia_defensa.pdf` (15 págs, A4) con guion, Q&A y código. | vision-docs | `docs/defensa.pdf`, `docs/guia_defensa.pdf` |
+| 05:45 | QA — Auditoría de métricas | `eval/verify_metrics.py` + `eval/metrics_expected.json`: 109 comprobaciones, PASS. | vision-docs | `python eval/verify_metrics.py` |
+| 06:00 | Docs — README/MODEL_CARD | Números reales (val 0.339/0.184, OOD 0.364/0.204, 3.2 M/8.7 GFLOPs), sección de IA generativa, estructura y enlaces corregidos. | vision-docs | `README.md`, `MODEL_CARD.md` |
+
+
+## 2026-12-04 — Extensión SITL (dron virtual + detección)
+
+| Hora | Hito/Acción | Detalle | Responsable | Evidencia |
+|------|-------------|---------|-------------|-----------|
+| 05:05 | SITL — Crisis de disco resuelta | Un contenedor viejo `vision-sitl` escribió `json.log` de 624 GB por el bucle de prompt `pxh>` de PX4 sin TTY; disco al 100 % (0 B libres). Eliminado el contenedor + 4 huérfanos + build cache obsoleto: 593 GB libres. Todos los builds fallidos de la sesión tenían esta causa. | hermes | `df -h /` → 34 % uso |
+| 05:10 | SITL — `model.config` añadido a los 7 modelos + `camera_rig` | Sin `model.config` gz-sim 8 no resuelve `model://`; el mundo cargaba sin vehículos, peatones ni edificios. | hermes | `models/*/model.config` |
+| 05:15 | SITL — `4090_gz_x500_camera` + entrypoint reescrito | Airframe propio para PX4; entrypoint con `SITL_ENGINE=virtual|px4`, PX4 en segundo plano con stdin que no cierra, log a `/tmp/px4/px4.log` con rotación. | hermes | `airframes/4090_gz_x500_camera`, `entrypoint_sitl.sh` |
+| 05:20 | SITL — Puente de cámara validado end-to-end | `camera_bridge.py`: gz `Image` → GStreamer `appsrc ! x264enc ! mpegtsmux ! udpsink`. Frame real decodificado en el host con `gst-launch` → PNG 1280x720. Confirmado también que ffmpeg falla donde gst funciona (usar gst/OpenCV). | hermes | `scripts/camera_bridge.py`, `/tmp/hostcap.png` |
+| 05:35 | SITL — Namespacing de topics descubierto | gz-sim 8 publica `/world/<w>/model/<m>/link/<l>/sensor/rgb_camera/image`; un `<topic>/camera/image_raw</topic>` dentro del `<sensor>` se namespacia. El bridge ahora descubre el topic por sufijo (`--discover-suffix`). | hermes | `gz topic -l` |
+| 05:45 | SITL — **BLOQUEO**: Ogre2 headless no publica frames | El topic del sensor se anuncia pero sin publisher. Descartados: GPU visible (`nvidia-smi -L` OK), `--headless-rendering` sí/no, `--render-engine ogre` + `LIBGL_ALWAYS_SOFTWARE=1`, `NVIDIA_DRIVER_CAPABILITIES=all`, rig estático y dinámico, registro del vendor EGL NVIDIA en GLVND (`10_nvidia.json`). El mundo `default.sdf` responde `scene/info` en 0.2 s; el urbano no responde, aunque carga. Sin errores de Ogre/EGL en el log. Siguiente vía: Xvfb + GLX. | hermes | `SITL_ESTADO.md`, `/tmp/d.log` |
+
+---
+
 ## Plantilla para entradas futuras
 
 ```

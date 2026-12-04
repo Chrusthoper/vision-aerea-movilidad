@@ -1,9 +1,9 @@
 # ESTADO_ACTUAL.md — Estado del proyecto al cierre de fase
 
-**Última actualización:** 2026-12-03 01:15 CST
-**Fase actual:** FASE 1 — Hito 3 en curso (entrenamiento completo), Hito 4 y 5 planificados
-**Próximo hito:** Hito 3 — Completar entrenamiento (50-100 épocas), export ONNX, benchmark
-**Tiempo restante:** ~22.7 horas (deadline 2026-12-03 23:59 CST)
+**Última actualización:** 2026-12-04 06:00 CST
+**Fase actual:** ENTREGA FINAL — documentación de defensa y artefactos verificados
+**Próximo hito:** Defensa oral (12 min + 8 min Q&A)
+**Deadline:** 2026-12-03 23:59 CST (entrega) — defensa posterior
 
 ---
 
@@ -64,13 +64,22 @@
 - **Por clase AP@0.5:** car=0.719, pedestrian=0.408, bus=0.548, van=0.432, truck=0.448, motor=0.341, tricycle=0.248, people=0.227, awning-tricycle=0.173, bicycle=0.119
 - **Objetos pequeños (<32² px):** AP@0.5:0.95 = 0.100 (60.4% cajas)
 
-### OOD Test
-- 50 imágenes test-dev (61 seqs inéditas), 100% con detecciones, 1,329 detecciones, conf media 0.503
+### OOD Test (con ground truth)
+- 50 imágenes test-dev (61 secs inéditas), 2,424 objetos anotados
+- **mAP@0.5 = 0.364**, mAP@0.5:0.95 = 0.204 (test: 0.366 / 0.205)
+- A conf 0.25: 1,329 detecciones, 100 % de frames con detecciones, conf media 0.503
+- Evidencia: `eval/ood_results/metricas_ood.json`, `eval/robustez.ipynb`
 
 ### Vídeo Demo
 - `demo_video.mp4` — 120s, 1280×720, inferencia tiempo real con OSD (FPS, latencia, conf, clases)
 
 ### Documentación Defensa
+- `docs/defensa.pdf` — 15 diapositivas (960×540), generado desde `docs/defensa.html`
+- `docs/guia_defensa.md/.pdf` — guion minuto a minuto, Q&A, código y rúbrica
+- `docs/figuras/` — 12 figuras generadas con datos reales (`scripts/make_figures.py`)
+- `eval/robustez.ipynb` — OOD con ground truth y comparación vs test
+- `eval/auditoria_subgrupos.ipynb` — por clase, matriz de confusión y tamaños
+- `eval/verify_metrics.py` — auditoría de métricas (PASS)
 - `docs/informe_etico.pdf` — Privacidad, sesgo, FP/FN, gobernanza
 - `docs/caso_sector.pdf` — Ayuntamiento, CU, KPIs, roadmap, riesgos
 - `docs/costos.md` — CAPEX/OPEX, ROI 320% año 1, payback 2.8 meses
@@ -127,18 +136,20 @@
 
 ---
 
-## Métricas (placeholders — actualizar al medir)
+## Métricas finales verificadas (best.pt epoch 100)
 
 | Métrica | Valor | Evidencia |
 |---------|-------|-----------|
-| mAP@0.5 | 0.103 (smoke 1 epoch) | `runs/smoke_results.csv` |
-| mAP@0.5:0.95 | 0.052 (smoke 1 epoch) | `runs/smoke_results.csv` |
-| Precision | 0.279 (smoke 1 epoch) | `runs/smoke_results.csv` |
-| Recall | 0.149 (smoke 1 epoch) | `runs/smoke_results.csv` |
-| FPS CPU local | 2.7 (640px) / 5.1 (320px) | benchmark previo |
-| Latencia GPU (smoke) | ~45s/epoch | `runs/smoke_results.csv` |
-| VRAM usada (entrenamiento) | 2.4 GB / 8 GB | nvidia-smi (batch=8) |
+| mAP@0.5 (test ciego) | 0.366 | `eval/model/metricas_test.json` |
+| mAP@0.5:0.95 (test) | 0.205 | `eval/model/metricas_test.json` |
+| mAP@0.5 (val) | 0.339 | `eval/model/metricas_val.json` |
+| mAP@0.5 (OOD) | 0.364 | `eval/ood_results/metricas_ood.json` |
+| Precision / Recall (test) | 0.483 / 0.376 | `eval/model/metricas_test.json` |
+| Latencia GPU | 2.9 ms (345 FPS) | `docs/robustez_y_despliegue.md` |
+| Latencia CPU | 340 ms (2.9 FPS) | `docs/robustez_y_despliegue.md` |
+| Parámetros / GFLOPs | 3.2 M / 8.7 | `MODEL_CARD.md` |
 | Fuga train∩val | 24 (oficial) → 0 (nuestro) | `eval/split.json` |
+| Auditoría | PASS (109 comprobaciones) | `python eval/verify_metrics.py` |
 
 ---
 

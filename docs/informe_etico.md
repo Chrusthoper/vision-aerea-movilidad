@@ -122,7 +122,7 @@ Este documento analiza las implicaciones éticas del sistema de detección de ob
 - **Model Card** público (MODEL_CARD.md) con limitaciones declaradas.
 - **Código abierto** (MIT) — reproducible, sin caja negra.
 - **Evidencia versionada:** `eval/metricas.json`, `eval/errores/`, `eval/robustez.ipynb`.
-- **Vídeo de respaldo:** `docs/figuras/demo_backup.mp4` — demo real, no render.
+- **Vídeo de respaldo:** `demo_video.mp4` — demo real, no render.
 
 ### 5.3 Plan de respuesta a incidentes
 

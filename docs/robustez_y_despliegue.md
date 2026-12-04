@@ -34,7 +34,7 @@
 
 | Arquitectura | Params | GFLOPs | mAP@0.5 (val) | mAP@0.5:0.95 (val) | Latencia GPU (ms) | FPS GPU | Tamaño modelo |
 |--------------|--------|--------|---------------|-------------------|-------------------|---------|---------------|
-| **YOLOv8n** (nuestro) | 3.0M | 8.1 | **0.280** | **0.149** | **2.9** | **345** | 6.2 MB |
+| **YOLOv8n** (nuestro) | 3.2M | 8.7 | **0.339** | **0.184** | **2.9** | **345** | 6.2 MB |
 | YOLOv8s | 11.2M | 28.6 | ~0.320 | ~0.180 | ~5.2 | ~192 | 22.5 MB |
 | YOLOv8m | 25.9M | 78.9 | ~0.350 | ~0.210 | ~11.0 | ~91 | 52.0 MB |
 | Faster R-CNN (ResNet50-FPN) | 41.5M | 180 | ~0.310 | ~0.160 | ~45 | ~22 | 165 MB |
@@ -51,11 +51,24 @@
 ## 3. Prueba Fuera de Distribución (OOD)
 
 ### 3.1 Setup
-- **Fuente:** 50 imágenes test-dev (61 secuencias únicas no vistas en train/val)
-- **Modelo:** checkpoint epoch 20 (intermedio)
-- **Métricas:** Detecciones por imagen, confianza media, cobertura de clases
+- **Fuente:** 50 imágenes de test-dev, de 61 secuencias únicas no vistas en train/val
+- **Ground truth:** 2,424 objetos anotados (el split test-dev de VisDrone sí incluye anotaciones)
+- **Modelo:** `best.pt` (epoch 100)
+- **Protocolo:** mismo que test (`conf=0.001` para AP, `iou=0.6` para NMS, `max_det=902`)
+- **Conversión:** `src/prepare_ood_eval.py` (VisDrone → YOLO, descarta `score=0` y clases fuera de 1–10)
 
-### 3.2 Resultados
+### 3.2 Resultados con ground truth
+
+| Métrica | Test ciego (1,294 img) | OOD (50 img) | Δ |
+|---------|------------------------|--------------|---|
+| mAP@0.5 | 0.366 | **0.364** | −0.002 |
+| mAP@0.5:0.95 | 0.205 | **0.204** | −0.001 |
+| Precision | 0.483 | 0.436 | −0.047 |
+| Recall | 0.376 | 0.365 | −0.011 |
+
+**Lectura:** la caída global es mínima. El OOD es una muestra pequeña (50 frames), así que se usa como *sanity check* de generalización, no como benchmark oficial. Evidencia: `eval/ood_results/metricas_ood.json`.
+
+### 3.3 Detecciones al umbral de operación (conf 0.25)
 
 | Métrica | Valor |
 |---------|-------|
@@ -63,22 +76,24 @@
 | Detecciones totales | 1,329 |
 | Confianza media | 0.503 |
 | Clases detectadas | 8/10 (car, pedestrian, bus, truck, van, motor, people, bicycle) |
-| Clases NO detectadas | tricycle, awning-tricycle (muy raras en muestra) |
+| Clases NO detectadas | tricycle, awning-tricycle (muy raras en la muestra) |
 
-### 3.3 Análisis por Clase (OOD)
+### 3.4 Análisis por Clase (OOD vs test)
 
-| Clase | Detecciones | Conf media | Ratio vs test oficial |
-|-------|-------------|------------|----------------------|
-| car | 718 | 0.58 | 1.0x |
-| pedestrian | 360 | 0.45 | 0.9x |
-| bus | 32 | 0.61 | 0.8x |
-| truck | 27 | 0.52 | 0.7x |
-| van | 48 | 0.48 | 0.9x |
-| motor | 38 | 0.41 | 0.8x |
-| people | 37 | 0.38 | 0.7x |
-| bicycle | 4 | 0.32 | 0.5x |
+| Clase | AP@0.5 test | AP@0.5 OOD | Lectura |
+|-------|-------------|------------|---------|
+| car | 0.719 | 0.685 | Estable: clase grande y frecuente |
+| bus | 0.548 | 0.593 | Sube en la muestra OOD |
+| truck | 0.448 | 0.785 | Muy sensible a la composición de la muestra |
+| pedestrian | 0.408 | 0.260 | Cae: peatones pequeños/lejanos |
+| van | 0.432 | 0.296 | Cae |
+| motor | 0.341 | 0.196 | Cae: objetos pequeños y ocluidos |
+| people | 0.227 | 0.098 | Clase ambigua y pequeña |
+| tricycle | 0.248 | 0.344 | Sube en la muestra |
+| awning-tricycle | 0.173 | 0.218 | Sube ligeramente |
+| bicycle | 0.119 | 0.168 | Sube ligeramente |
 
-**Conclusión:** El modelo generaliza razonablemente a secuencias inéditas del mismo dominio (VisDrone). Confianza media 0.503 indica detecciones moderadamente fiables. Clases raras requieren más datos.
+**Conclusión:** el modelo mantiene el mAP global en secuencias inéditas del mismo dominio (VisDrone), pero el rendimiento por clase es inestable por el tamaño reducido de la muestra OOD. Las clases pequeñas (`people`, `motor`, `pedestrian`) siguen siendo el punto débil. La comparación visual está en `docs/figuras/fig_ood_comparacion.png`.
 
 ---
 
@@ -239,7 +254,8 @@ OOD_DRIFT_SCORE = Gauge('vision_ood_drift', 'OOD drift score vs baseline')
 - `src/evaluate.py` — Evaluación completa COCO mAP + subgrupos
 - `src/ood_test.py` — Prueba OOD automatizada
 - `eval/model/metricas_test.json` — Métricas finales test
-- `eval/ood_results/ood_results.json` — Resultados OOD
+- `eval/ood_results/metricas_ood.json` — mAP OOD con ground truth
+- `eval/ood_results/ood_results.json` — Detecciones OOD (umbral 0.25)
 - `app/main.py` — FastAPI server con métricas Prometheus
 - `docs/informe_etico.md` — Privacidad, sesgo, FP/FN, gobernanza
 
