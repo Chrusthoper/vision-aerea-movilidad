@@ -519,7 +519,7 @@ onnx.checker.check_model(onnx_model)
 6. **No digas que el mapa de la diapositiva 10 es Grad-CAM.** Es un mapa de activación; Grad-CAM++ está implementado aparte.
 7. **No digas que el split oficial es correcto.** Tiene 24 secuencias fugadas; el nuestro es el válido.
 8. **No prometas detección fiable de peatones lejanos.** El 60 % de las cajas mide < 32 px.
-9. **No inventes el nombre del integrante ni el código.** Están en la portada como placeholder; edítalos antes de entregar.
+9. **Verifica el nombre y el código de la portada** antes de entregar (ya están capturados: Christhoper Gerardo Tavares Hernandez · 220112077).
 10. **No digas “no tiene sesgos”.** Di “tiene sesgo geográfico y de iluminación, documentado”.
 
 ---
