@@ -41,9 +41,10 @@
 
 **PROYECTO COMPLETADO — ENTREGA ACADÉMICA CONGELADA**
 
-- **Tag final:** `v1.0-final` (commit `b44dba4`)
+- **Tag final:** `v1.0-final` → commit `85a4e83` (tag anotado `8fa7cbf`)
+- **Release:** https://github.com/Chrusthoper/vision-aerea-movilidad/releases/tag/v1.0-final (adjunta `best.pt` + ONNX)
 - **Repositorio:** https://github.com/Chrusthoper/vision-aerea-movilidad (público)
-- **Deadline:** 2026-12-03 23:59 CST ✓
+- **Deadline:** 2026-12-03 23:59 CST ✓ (docs de defensa añadidos 2026-12-04)
 
 ### Resumen de Entregables (Rúbrica 100 pts)
 
