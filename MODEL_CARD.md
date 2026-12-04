@@ -16,7 +16,7 @@
 | **Framework** | PyTorch 2.x + Ultralytics 8.x |
 | **Export** | ONNX (fp32 / fp16) para ONNX Runtime CPU/GPU |
 | **Licencia** | MIT (código) / VisDrone académica no comercial (pesos entrenados) |
-| **Autor/Contacto** | [PENDIENTE — integrante] / [email] |
+| **Autor/Contacto** | Christhoper Gerardo Tavares Hernandez — chrusthoper.tavares27@proton.me |
 | **Fecha de creación** | 2026-12-02 |
 | **Repositorio** | https://github.com/Chrusthoper/vision-aerea-movilidad |
 
@@ -108,21 +108,21 @@
 
 ### Métricas reales (test final — best.pt epoch 100)
 
-|| Métrica | Valor | Evidencia |
-||---------|-------|-----------|
-|| mAP@0.5 (val) | **0.339** | `eval/model/metricas_val.json` |
-|| mAP@0.5:0.95 (val) | **0.184** | `eval/model/metricas_val.json` |
-|| mAP@0.5 (test ciego) | **0.366** | `eval/model/metricas_test.json` |
-|| mAP@0.5:0.95 (test ciego) | **0.205** | `eval/model/metricas_test.json` |
-|| Precision (test) | **0.483** | `eval/model/metricas_test.json` |
-|| Recall (test) | **0.376** | `eval/model/metricas_test.json` |
-|| mAP@0.5 (OOD, 50 img / 2,424 obj) | **0.364** | `eval/ood_results/metricas_ood.json` |
-|| mAP@0.5:0.95 (OOD) | **0.204** | `eval/ood_results/metricas_ood.json` |
-|| FPS (GPU RTX 4060, PyTorch) | **345** | `docs/robustez_y_despliegue.md` §1 |
-|| Latencia inferencia GPU | **1.7 ms** | `docs/robustez_y_despliegue.md` §1 |
-|| Latencia total (pre+inf+post) | **2.9 ms** | `docs/robustez_y_despliegue.md` §1 |
-|| FPS (CPU local, ONNX fp32) | **2.7** | `docs/robustez_y_despliegue.md` §1 |
-|| Latencia CPU (ONNX fp32) | **340 ms** | `docs/robustez_y_despliegue.md` §1 |
+| Métrica | Valor | Evidencia |
+|---------|-------|-----------|
+| mAP@0.5 (val) | **0.339** | `eval/model/metricas_val.json` |
+| mAP@0.5:0.95 (val) | **0.184** | `eval/model/metricas_val.json` |
+| mAP@0.5 (test ciego) | **0.366** | `eval/model/metricas_test.json` |
+| mAP@0.5:0.95 (test ciego) | **0.205** | `eval/model/metricas_test.json` |
+| Precision (test) | **0.483** | `eval/model/metricas_test.json` |
+| Recall (test) | **0.376** | `eval/model/metricas_test.json` |
+| mAP@0.5 (OOD, 50 img / 2,424 obj) | **0.364** | `eval/ood_results/metricas_ood.json` |
+| mAP@0.5:0.95 (OOD) | **0.204** | `eval/ood_results/metricas_ood.json` |
+| FPS (GPU RTX 4060, PyTorch) | **345** | `docs/robustez_y_despliegue.md` §1 |
+| Latencia inferencia GPU | **1.7 ms** | `docs/robustez_y_despliegue.md` §1 |
+| Latencia total (pre+inf+post) | **2.9 ms** | `docs/robustez_y_despliegue.md` §1 |
+| FPS (CPU local, ONNX fp32) | **2.7** | `docs/robustez_y_despliegue.md` §1 |
+| Latencia CPU (ONNX fp32) | **340 ms** | `docs/robustez_y_despliegue.md` §1 |
 
 ### Evaluación por subgrupos (completada)
 
@@ -197,13 +197,13 @@
 
 ## Model Card Maintenance
 
-|| Versión | Fecha | Cambios | Autor |
-||---------|-------|---------|-------|
-|| v0.1.0 | 2026-12-02 | Estructura inicial, placeholders | [PENDIENTE] |
-|| v0.2.0 | 2026-12-03 | Métricas reales val/test, latencia, OOD | [PENDIENTE] |
-|| v1.0.0 | 2026-12-04 | Release final: métricas val/test/OOD con GT, figuras, defensa y auditoría | [PENDIENTE] |
+| Versión | Fecha | Cambios | Autor |
+|---------|-------|---------|-------|
+| v0.1.0 | 2026-12-02 | Estructura inicial, placeholders | Christhoper Gerardo Tavares Hernandez |
+| v0.2.0 | 2026-12-03 | Métricas reales val/test, latencia, OOD | Christhoper Gerardo Tavares Hernandez |
+| v1.0.0 | 2026-12-04 | Release final: métricas val/test/OOD con GT, figuras, defensa y auditoría | Christhoper Gerardo Tavares Hernandez |
 
-> **Próxima actualización:** tras la defensa oral o al reentrenar con datos locales (Guadalajara).
+> **Próxima posible actualización:** tras la defensa oral o al reentrenar con datos locales (Guadalajara).
 
 ---
 

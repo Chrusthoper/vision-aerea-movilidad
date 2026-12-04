@@ -403,7 +403,7 @@ python app/main.py --source test_video.mp4 --port 8000
 ## 15. Uso de IA generativa y créditos
 
 ### Autoría
-- **Autor académico único:** [Nombre completo], [Código universitario] — *Trabajo individual*
+- **Autor académico único:** Christhoper Gerardo Tavares Hernandez, 220112077 — *Trabajo individual*
 - **Institución:** Universidad de Guadalajara, CUGDL
 - **Dataset:** VisDrone2019-DET (Zhu et al., 2019) — Academic use only
 - **Framework:** Ultralytics YOLOv8 (GPL-3.0)
@@ -415,9 +415,8 @@ Se utilizaron asistentes de IA generativa como apoyo, no como sustituto de la au
 
 | Herramienta | Uso concreto |
 |---|---|
-| **OpenCode (agente de código)** | Redacción de scripts auxiliares (`scripts/make_figures.py`, `make_defense_html.py`), refactorización de documentación y generación de borradores de la guía de defensa. |
-| **Hermes Agent + subagentes** | Coordinación de tareas, revisión de consistencia entre documentos y contraste de cifras contra los artefactos de evaluación. |
-| **Modelo de lenguaje (DeepSeek/Claude)** | Explicaciones técnicas, estructura de la presentación y revisión de redacción. |
+| **Hermes Agent + Qwen Coder (ejecución local)** | Coordinación de tareas, revisión de consistencia entre documentos y contraste de cifras contra los artefactos de evaluación. |
+| **Modelo de lenguaje (DeepSeek/Claude)** | Explicaciones técnicas y estructura de la presentación. |
 
 **Qué NO genera la IA:** las métricas, las matrices de confusión, el entrenamiento ni la evaluación. Todos los números de este README provienen de archivos versionados:
 

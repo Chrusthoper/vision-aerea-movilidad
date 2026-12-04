@@ -2,9 +2,9 @@
 
 **Proyecto:** vision-aerea-movilidad  
 **Modelo:** YOLOv8n fine-tuned on VisDrone2019-DET  
-**Versión:** v0.1.0 (borrador)  
+**Versión:** v1.0.0  
 **Fecha:** 2026-12-02  
-**Autor:** [PENDIENTE — integrante]
+**Autor:** Christhoper Gerardo Tavares Hernandez
 
 ---
 
