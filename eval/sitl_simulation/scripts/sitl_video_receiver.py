@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 sitl_video_receiver.py — Receptor GStreamer UDP (host) → OpenCV frames → YOLOInference → FastAPI MJPEG
-Ejecutar en host (lab-ubuntu) FUERA del contenedor.
+Ejecutar en host (gpu-host) FUERA del contenedor.
 """
 import cv2
 import numpy as np

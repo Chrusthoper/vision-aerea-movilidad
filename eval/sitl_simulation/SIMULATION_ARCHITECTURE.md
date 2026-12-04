@@ -9,7 +9,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                         CONTENEDOR DOCKER (lab-ubuntu)                      │
+│                         CONTENEDOR DOCKER (gpu-host)                      │
 │  px4io/px4-sitl-gazebo-ros2:latest + GStreamer (custom Dockerfile)         │
 │                                                                             │
 │  ┌──────────────┐    MAVLink/ROS2    ┌──────────────┐    GStreamer UDP     │
@@ -44,7 +44,7 @@
                                             │
                                             ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           HOST (lab-ubuntu)                                 │
+│                           HOST (gpu-host)                                 │
 │                                                                             │
 │  ┌──────────────────┐    OpenCV/NumPy    ┌──────────────────────────────┐  │
 │  │  Adaptador       │ ─────────────────► │  YOLOInference               │  │
@@ -293,7 +293,7 @@ if __name__ == '__main__':
 #!/usr/bin/env python3
 """
 Receptor GStreamer UDP → OpenCV frames → YOLOInference → FastAPI MJPEG
-Ejecutar en host (lab-ubuntu) fuera del contenedor.
+Ejecutar en host (gpu-host) fuera del contenedor.
 """
 import cv2
 import numpy as np

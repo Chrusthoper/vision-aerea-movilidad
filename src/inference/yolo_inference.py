@@ -47,7 +47,7 @@ class YOLOInference:
 
     def __init__(
         self,
-        model_path: str = "/home/chs/yolo26n.pt",
+        model_path: str = "/home/user/yolo26n.pt",
         conf_threshold: float = 0.25,
         device: str = "cpu",
         class_names: Optional[list[str]] = None,
@@ -156,7 +156,7 @@ class YOLOInference:
 
 
 def create_inference_engine(
-    model_path: str = "/home/chs/yolo26n.pt",
+    model_path: str = "/home/user/yolo26n.pt",
     conf_threshold: float = 0.25,
     device: str = "cpu",
     class_names: Optional[list[str]] = None,

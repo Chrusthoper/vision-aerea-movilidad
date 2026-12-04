@@ -56,3 +56,9 @@ Desktop.ini
 
 # Datasets (se documenta en data/README.md cómo obtenerlos)
 # No se versionan datasets, solo scripts de descarga
+# Material privado de defensa (no publicar)
+docs/defensa.html
+docs/defensa.pdf
+docs/defensa.pptx
+scripts/make_defense_html.py
+scripts/make_defense_deck.py

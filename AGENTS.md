@@ -65,12 +65,12 @@ No se declara completada una tarea sin evidencia real (archivos, salidas de coma
 
 ---
 
-## Protocolo de GPU (lab-ubuntu)
+## Protocolo de GPU (gpu-host)
 
 - Un solo entrenamiento a la vez.
 - Antes de lanzar: `nvidia-smi` y verificar VRAM libre > 2 GB.
 - Bloqueo: archivo `/tmp/vision-gpu.lock` con `flock -n` (si falla, esperar y reintentar).
-- Checkpoints y pesos **solo en lab-ubuntu** (602 GB libres). No copiar a local salvo `best.pt` final.
+- Checkpoints y pesos **solo en gpu-host** (602 GB libres). No copiar a local salvo `best.pt` final.
 - Sincronización de código: `git push/pull`. Sincronización de datos/pesos: `rsync -av --checksum`.
 
 ---
@@ -78,7 +78,7 @@ No se declara completada una tarea sin evidencia real (archivos, salidas de coma
 ## Protocolo de disco (Deep-hypervisor)
 
 - Raíz al 94 % (15 GB libres). **Nada pesado en local**.
-- Datasets, checkpoints, vídeos, exports ONNX → **lab-ubuntu**.
+- Datasets, checkpoints, vídeos, exports ONNX → **gpu-host**.
 - Recuperables sin riesgo: `docker system prune -f` (~3.4 GB) + `~/datasets/visdrone/archives/*.zip` (~2.1 GB).
 
 ---
@@ -111,7 +111,7 @@ Antes de cada sesión: leer estos 4 archivos. No reconstruir estado preguntando.
 | DEC-03 | Dataset: VisDrone2019-DET | PROPUESTA |
 | DEC-04 | Split por secuencia (sin fuga) | TOMADA POR EVIDENCIA |
 | DEC-05 | YOLO como arquitectura principal | PROPUESTA (requiere experimento) |
-| DEC-06 | Entrenamiento en lab-ubuntu (RTX 4060), app/docs en Deep-hypervisor | TOMADA POR EVIDENCIA |
+| DEC-06 | Entrenamiento en gpu-host (RTX 4060), app/docs en Deep-hypervisor | TOMADA POR EVIDENCIA |
 | DEC-07 | FastAPI + MJPEG para demo | PROPUESTA |
 | DEC-08 | Nemotron vía OpenRouter (no NIM) | TOMADA POR EVIDENCIA |
 | DEC-09 | 4 roles con escritura exclusiva + coordinador | PROPUESTA |

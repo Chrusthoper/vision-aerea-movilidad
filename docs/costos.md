@@ -25,7 +25,7 @@
 
 | Ítem | Cantidad | Coste unitario | Total | Notas |
 |------|----------|----------------|-------|-------|
-| GPU RTX 4060 8GB | 1 | 350 € | **350 €** | Ya disponible (lab-ubuntu) |
+| GPU RTX 4060 8GB | 1 | 350 € | **350 €** | Ya disponible (gpu-host) |
 | CPU Host (Deep-hypervisor) | 1 | 0 € | **0 €** | Ya disponible |
 | Almacenamiento SSD (1 TB) | 1 | 60 € | **60 €** | Dataset + checkpoints + logs |
 | Jetson Orin Nano 8GB (dev kit) | 1 | 500 € | **500 €** | Despliegue edge objetivo |

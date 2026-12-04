@@ -1,12 +1,12 @@
 # Auditoría de Compatibilidad SITL — vision-aerea-movilidad
 
 **Fecha:** 2026-12-03
-**Host objetivo:** lab-ubuntu (100.68.68.107)
+**Host objetivo:** gpu-host (192.0.2.10)
 **Proyecto base:** vision-aerea-movilidad (tag v1.0-final congelado)
 
 ---
 
-## 1. Entorno del Host (lab-ubuntu)
+## 1. Entorno del Host (gpu-host)
 
 | Componente | Versión / Estado | Observaciones |
 |------------|------------------|---------------|

@@ -5,7 +5,7 @@ import time
 import requests
 import sys
 
-sys.argv = ["app.main", "--source", "/home/christoper/vision-aerea-movilidad/test_video.mp4"]
+sys.argv = ["app.main", "--source", "/home/user/vision-aerea-movilidad/test_video.mp4"]
 
 def run_server():
     uvicorn.run(app, host="0.0.0.0", port=8001, log_level="error")

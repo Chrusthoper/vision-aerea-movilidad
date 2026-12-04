@@ -12,8 +12,8 @@ from pathlib import Path
 
 def main():
     # Get actual test-dev images
-    src_img_dir = Path('/home/christoper/datasets/visdrone/VisDrone2019-DET-test-dev/images')
-    src_ann_dir = Path('/home/christoper/datasets/visdrone/VisDrone2019-DET-test-dev/annotations')
+    src_img_dir = Path('/home/user/datasets/visdrone/VisDrone2019-DET-test-dev/images')
+    src_ann_dir = Path('/home/user/datasets/visdrone/VisDrone2019-DET-test-dev/annotations')
     
     all_images = sorted([f.name for f in src_img_dir.glob('*.jpg')])
     print(f'Total test-dev images: {len(all_images)}')
@@ -31,7 +31,7 @@ def main():
     ood_images = random.sample(all_images, min(50, len(all_images)))
 
     # Create OOD test directory
-    ood_dir = Path('/home/christoper/vision-aerea-movilidad/eval/ood_test')
+    ood_dir = Path('/home/user/vision-aerea-movilidad/eval/ood_test')
     # Clean previous
     if ood_dir.exists():
         shutil.rmtree(ood_dir)

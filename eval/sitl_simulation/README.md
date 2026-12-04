@@ -63,7 +63,7 @@ Gazebo Harmonic (urban_intersection.sdf)
             └── Publica: UDP H.264/RTP → host.docker.internal:5600
             │
             ▼
-    Host (lab-ubuntu)
+    Host (gpu-host)
             │
             ├── sitl_video_receiver.py
             │       ├── udpsrc → rtph264depay → avdec_h264 → appsink
@@ -79,7 +79,7 @@ Gazebo Harmonic (urban_intersection.sdf)
 
 ## Requisitos
 
-- **Host:** lab-ubuntu (Ubuntu 26.04, RTX 4060 8 GB, Docker + nvidia-container-toolkit)
+- **Host:** gpu-host (Ubuntu 26.04, RTX 4060 8 GB, Docker + nvidia-container-toolkit)
 - **Imagen base:** `px4io/px4-sitl-gazebo-ros2:latest` (Gazebo Harmonic 8.15, ROS 2 Jazzy, PX4)
 - **GPU passthrough:** Verificado funcionando
 - **GStreamer:** 1.28+ en host y contenedor
@@ -98,14 +98,14 @@ docker build -f Dockerfile.sitl -t vision-sitl .
 
 ## Ejecución
 
-### 1. Contenedor SITL (lab-ubuntu)
+### 1. Contenedor SITL (gpu-host)
 
 ```bash
 docker run -d --name vision-sitl \
   --gpus all \
   --network host \
   --add-host=host.docker.internal:host-gateway \
-  -v /home/christoper/vision-aerea-movilidad/runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt:/best.pt:ro \
+  -v /home/user/vision-aerea-movilidad/runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt:/best.pt:ro \
   vision-sitl
 ```
 
@@ -114,10 +114,10 @@ docker run -d --name vision-sitl \
 - 5600/udp: GStreamer H.264 stream
 - 8002/tcp: FastAPI (si se lanza dentro)
 
-### 2. Receptor + FastAPI (host, lab-ubuntu)
+### 2. Receptor + FastAPI (host, gpu-host)
 
 ```bash
-cd /home/christoper/vision-aerea-movilidad
+cd /home/user/vision-aerea-movilidad
 python eval/sitl_simulation/scripts/sitl_video_receiver.py --port 5600 --model /best.pt --display
 # O usar la app FastAPI integrada:
 python app/main.py --source sitl --sitl-port 5600 --model /best.pt --port 8002
@@ -125,7 +125,7 @@ python app/main.py --source sitl --sitl-port 5600 --model /best.pt --port 8002
 
 ### 3. Verificar streaming
 
-- Abrir navegador: `http://lab-ubuntu:8002` → MJPEG stream con detecciones
+- Abrir navegador: `http://gpu-host:8002` → MJPEG stream con detecciones
 - Verificar `/health` → `{"status": "ok", "camera": "connected", "model": "loaded"}`
 
 ---

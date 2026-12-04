@@ -23,7 +23,7 @@
 - [x] H2-01: `docs/datasheet.md` completo — SHA256 de ZIPs, 20+ muestras revisadas, anomalía test-dev documentada
 - [x] H2-02: `notebooks/01_eda.ipynb` ejecutado — distribución clases, tamaños bbox, 25 samples visualizados
 - [x] H2-03: `eval/data/class_distribution.json` — 10 clases, desbalance documentado
-- [x] H3-01: Venv remoto `~/venvs/vision-train/` creado en lab-ubuntu (Python 3.14.4, virtualenv)
+- [x] H3-01: Venv remoto `~/venvs/vision-train/` creado en gpu-host (Python 3.14.4, virtualenv)
 - [x] H3-02: Stack instalado: torch 2.14.1+cu130, torchvision 0.29.1+cu130, ultralytics 8.4.165, opencv-python, onnxruntime-gpu, albumentations, kornia
 - [x] H3-03: CUDA verificado — RTX 4060 8 GB, VRAM libre ~7.5 GB, 255 MB usado por FilmCraft
 - [x] H3-04: Smoke test 1 época completado — checkpoint `runs/smoke_best.pt` (6.2 MB), `runs/smoke_results.csv`
@@ -129,7 +129,7 @@
 |---------|------|--------|
 | Repositorio | `~/proyectos/vision-aerea-movilidad/` | Git init, pushed to origin/main |
 | Dataset local | `~/datasets/visdrone/` | Verificado 3.7 GB |
-| Dataset remoto | `lab-ubuntu:~/datasets/visdrone/` | Verificado 3.7 GB |
+| Dataset remoto | `gpu-host:~/datasets/visdrone/` | Verificado 3.7 GB |
 | Pesos base | `~/yolo26n.pt` | 5.5 MB, YOLOv8n-COCO |
 | Checkpoint smoke | `runs/smoke_best.pt` | 6.2 MB, 1 epoch VisDrone |
 | Checkpoint entrenamiento | `runs/detect/runs/train/visdrone_yolov8n_full/weights/last.pt` | Resume desde epoch ~9 |
@@ -164,13 +164,13 @@ cd ~/proyectos/vision-aerea-movilidad && git status
 ls -la ~/datasets/visdrone/VisDrone2019-DET-train/images | wc -l  # → 6471
 
 # Verificar GPU remota
-ssh lab-ubuntu 'nvidia-smi --query-gpu=memory.free --format=csv,noheader'
+ssh gpu-host 'nvidia-smi --query-gpu=memory.free --format=csv,noheader'
 
 # Verificar venv local
 ~/yolo_venv/bin/python -c "import ultralytics; print(ultralytics.__version__)"
 
 # Entrenar completo en remoto (batch=8 para caber en 8GB VRAM)
-ssh lab-ubuntu 'cd ~/vision-aerea-movilidad && ~/venvs/vision-train/bin/python src/train.py --config configs/yolo.yaml --split eval/split.json --data-root ~/datasets/visdrone --dataset-dir data/visdrone_yolo --epochs 100 --batch 8 --imgsz 640 --device 0 --seed 42 --patience 20 --project runs/train --name visdrone_yolov8n_full --resume'
+ssh gpu-host 'cd ~/vision-aerea-movilidad && ~/venvs/vision-train/bin/python src/train.py --config configs/yolo.yaml --split eval/split.json --data-root ~/datasets/visdrone --dataset-dir data/visdrone_yolo --epochs 100 --batch 8 --imgsz 640 --device 0 --seed 42 --patience 20 --project runs/train --name visdrone_yolov8n_full --resume'
 
 # Ejecutar app local (CPU con yolo26n.pt COCO)
 cd ~/proyectos/vision-aerea-movilidad && ~/yolo_venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000

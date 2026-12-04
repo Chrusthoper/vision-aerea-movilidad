@@ -3,7 +3,7 @@ import torch
 import numpy as np
 import time
 import sys
-sys.path.insert(0, "/home/christoper/vision-aerea-movilidad")
+sys.path.insert(0, "/home/user/vision-aerea-movilidad")
 from src.inference.yolo_inference import YOLOInference
 
 model = YOLOInference("runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt", device="0", conf_threshold=0.25)
@@ -29,7 +29,7 @@ print(f"Latencia media: {avg_ms:.1f} ms ({1000/avg_ms:.0f} FPS)")
 print(f"Detecciones ejemplo: {len(result.detections)}")
 
 # Test con imagen real del test set
-test_img_path = "/home/christoper/datasets/visdrone/VisDrone2019-DET-test-dev/images/0000006_00159_d_0000001.jpg"
+test_img_path = "/home/user/datasets/visdrone/VisDrone2019-DET-test-dev/images/0000006_00159_d_0000001.jpg"
 if cv2.imread(test_img_path) is not None:
     img_real = cv2.imread(test_img_path)
     result = model.infer(img_real)

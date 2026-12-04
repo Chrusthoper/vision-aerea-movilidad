@@ -44,7 +44,7 @@ async def lifespan(app: FastAPI):
     print(f"Loading YOLO model...")
     # Default to trained VisDrone model if available, else COCO base
     import os
-    default_model = "/home/chs/yolo26n.pt"
+    default_model = "/home/user/yolo26n.pt"
     trained_model = "runs/detect/runs/train/visdrone_yolov8n_full/weights/best.pt"
     model_path = trained_model if os.path.exists(trained_model) else default_model
     print(f"Using model: {model_path}")

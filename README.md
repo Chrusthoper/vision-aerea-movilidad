@@ -96,7 +96,7 @@ optimizer: SGD
 ```
 
 ### 4.3 Entrenamiento (Hito 3)
-- **Host:** lab-ubuntu (RTX 4060 8GB, 29GB RAM)
+- **Host:** gpu-host (RTX 4060 8GB, 29GB RAM)
 - **Entorno:** `~/venvs/vision-train/` (torch 2.14.1+cu130, CUDA True)
 - **Duración:** ~40s/epoch × 100 = ~67 min
 - **VRAM:** 3.3 GB pico (batch=8, AMP)
@@ -376,7 +376,7 @@ bash data/fetch_visdrone.sh
 # 3. Verificar split (cero fuga)
 python src/split.py --verify-only
 
-# 4. Entrenar (lab-ubuntu RTX 4060)
+# 4. Entrenar (gpu-host RTX 4060)
 python src/train.py --config configs/yolo.yaml --split eval/split.json \
   --data-root ~/datasets/visdrone --dataset-dir data/visdrone_yolo \
   --epochs 100 --batch 8 --imgsz 640 --device 0 --seed 42 --patience 20
